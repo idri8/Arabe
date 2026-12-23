@@ -102,3 +102,60 @@
   .exam-score{margin-top:5mm;text-align:end;font-weight:bold}
   .exam-score span{display:inline-block;width:15mm;border-bottom:.25mm solid #555}
 }
+
+/* On-screen worksheets. Print rules above still apply only to the A4 sheets. */
+.nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:520px){.nav a{flex-direction:column;gap:2px;min-height:51px}}
+.practice-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.practice-card{display:grid;justify-items:center;align-content:center;min-height:135px;padding:10px 5px;gap:4px;border:1px solid var(--line);border-radius:17px;background:var(--paper);box-shadow:var(--shadow)}
+.practice-card:active{transform:translateY(2px);box-shadow:none}
+.practice-card .ar{font-size:1.28rem;line-height:1.75;font-weight:700;white-space:nowrap}
+.practice-card strong{font-size:.9rem}
+.practice-card-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:var(--tint)}
+@media(min-width:580px){.practice-menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.practice-top{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.practice-top .hear{min-width:0;flex:none}
+.practice-back .ico{transform:scaleX(-1)}
+.practice-select{min-width:0;max-width:53%;min-height:44px;padding:0 8px;border:1px solid #bdd7c8;border-radius:10px;background:var(--paper);color:var(--ink);font:800 .83rem system-ui}
+.practice-select:focus-visible{outline:3px solid #21635a;outline-offset:3px}
+.practice-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.practice-heading h2{margin:0;font-size:clamp(1.3rem,7vw,1.6rem);letter-spacing:-.04em;line-height:1.15}
+.practice-heading .ar{font-size:clamp(1rem,5vw,1.3rem);background:var(--mint);border-radius:999px;padding:3px 10px 5px;font-weight:700;line-height:1.65;white-space:nowrap}
+.practice-prompt{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;min-height:75px;padding:5px 8px;border-radius:13px;background:#e4f1e8;text-align:center}
+.practice-prompt .ar{font-size:clamp(1.72rem,8vw,2.35rem);font-weight:700;line-height:1.65}
+.practice-prompt strong{font-size:1.25rem}
+.practice-visual{display:grid;place-items:center;min-width:50px;min-height:50px}
+.practice-visual .visual{height:44px;min-width:42px}
+.practice-visual .visual .ico{width:38px;height:38px;stroke-width:1.65}
+.practice-visual .visual.number{font-size:1.7rem}
+.practice-visual .visual.color{width:48px;height:44px;margin:0}
+.practice-family{display:flex;align-items:center;justify-content:center;gap:3px 6px;flex-wrap:wrap}
+.practice-answers .answer .ar,.practice-pair .ar{font-size:clamp(1rem,5.4vw,1.36rem);line-height:1.65;white-space:normal}
+.practice-answers .answer{position:relative;min-height:49px;overflow-wrap:normal}
+.practice-answers .answer[data-right]::after{content:'✓';position:absolute;top:2px;inset-inline-end:4px;font:700 .75rem system-ui}
+.practice-answers.letter-answers .answer .ar{font-size:1.57rem}
+.circle-answers .answer[aria-pressed=true]{border-radius:50%;box-shadow:inset 0 0 0 1px #825027;border:2px solid #825027;background:#ffe8b5}
+.circle-answers .answer[data-wrong]{border-color:#a64c35;background:#fbe4d7;box-shadow:inset 0 0 0 1px #a64c35}
+.circle-answers .answer[data-right]{background:#cfeadb;border-color:#438367;box-shadow:inset 0 0 0 1px #438367}
+.practice-pair-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.practice-pair-board>div{display:grid;gap:6px;grid-auto-rows: minmax(58px, 1fr)}
+.practice-pair{position:relative;display:grid;place-items:center;min-width:0;padding:4px 10px;overflow-wrap:normal}
+.practice-pair .practice-family{font-size:.78rem}
+.practice-pair .practice-visual,.practice-pair .visual{min-height:0;height:43px}
+.practice-pair .practice-visual .ico{width:31px;height:31px}
+.practice-pair[aria-pressed=true]{background:#ffe8b5;border-color:#825027;box-shadow:inset 0 0 0 1px #825027}
+.pair-mark{position:absolute;top:2px;inset-inline-end:2px;background:var(--forest);color:white;line-height:1.1;padding:2px 4px;border-radius:7px;font:700 .65rem system-ui}
+.practice-slots span:not(.ar){min-width:28px}
+.trace-step{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-bottom:9px}
+.trace-step .question-count{margin:0}
+.trace-step .hear{min-width:44px;justify-content:center}
+.trace-step .hear:disabled,.practice-game .spell-actions .hear:disabled{opacity:.46}
+.trace-step .hear:last-child .ico{transform:scaleX(-1)}
+.trace-page{isolation:isolate;position:relative;display:grid;place-items:center;background:#faf5e9;border:1px solid var(--line);border-radius:16px;height:clamp(156px,48vw,245px);overflow:hidden}
+.trace-line{position:absolute;inset:26% 0;border-block:1px dashed #b5a891}
+.trace-page .trace-model{position:relative;line-height:1;font-size:clamp(5.25rem,29vw,9.5rem);font-weight:400;color:#8b927f;user-select:none;pointer-events:none}
+.trace-page canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.worksheet-practice{background:var(--mint);color:var(--forest);border-color:#bad8c7}
+.worksheet-practice>.ico:last-child{margin-inline-start:auto;width:18px}
+.circle-prompt strong{font-size:.9rem}
+@media(max-width:359px){.nav a{font-size:.69rem}}

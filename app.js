@@ -58,7 +58,7 @@ for (const [key, cat] of Object.entries(categories)) {
 
 const screen = document.getElementById('screen');
 const soundStatus = document.getElementById('sound-status');
-const routes = ['letras','palabras','jugar','fichas'];
+const routes = ['letras','palabras','jugar','fichas','practicar'];
 const allWords = Object.values(categories).flatMap(c => c.items);
 const gameModes = {
   letras: {label:'Letras', icon:'book', prompt:'¿Cómo se llama esta letra?'},
@@ -326,8 +326,263 @@ function refreshAnswer() {
   screen.querySelector('[data-next]').hidden = !game.right;
 }
 function draw() {
-  ({letras:renderLetters,palabras:renderWords,jugar:renderGame,fichas:renderWorksheets})[route]();
+  ({letras:renderLetters,palabras:renderWords,jugar:renderGame,fichas:renderWorksheets,practicar:renderPractice})[route]();
 }
+// Interactive worksheets are separate from the games and the print templates.
+const practiceModes = {
+  unir: {label:'Unir', ar:'صِلْ', icon:'cards', tint:'mint'},
+  rodear: {label:'Rodear', ar:'ضَعْ دَائِرَةً', icon:'circle', tint:'peach'},
+  completar: {label:'Completar', ar:'أَكْمِلْ', icon:'pencil', tint:'lav'},
+  ordenar: {label:'Ordenar', ar:'رَتِّبْ', icon:'cards', tint:'lav'},
+  repasar: {label:'Repasar', ar:'تَتَبَّعْ', icon:'pencil', tint:'mint'},
+  prueba: {label:'Mini test', ar:'اِخْتِبَار', icon:'star', tint:'peach'},
+};
+let practice = null;
+const practiceWords = key => key === 'todos' ? allWords : categories[key].items;
+const practiceOptions = (item, pool, limit=4) => shuffle([item,...shuffle(pool.filter(other => other !== item)).slice(0,limit - 1)]);
+const firstArabic = word => plain(word.ar)[0];
+// Alif is one letter for recognition; completing a word still requires its exact spelling.
+const circleInitial = word => firstArabic(word).replace(/[اإآٱ]/g,'أ');
+const practiceIcon = item => {
+  if (!item.key) return arText(item.ar);
+  if (item.key === 'familia') return `<span class="practice-family">${icon(item.visual)}<strong>${item.es}</strong></span>`;
+  return `<span class="practice-visual" role="img" aria-label="${item.number ?? item.es}">${wordVisual(item)}</span>`;
+};
+function newPractice(mode, topic = mode === 'unir' ? 'animales' : 'todos') {
+  practice = {mode,topic,turn:0,score:0};
+  resetPracticeTurn();
+  const pool = practiceWords(topic);
+  if (mode === 'unir') {
+    const items = shuffle(pool).slice(0,4);
+    Object.assign(practice,{pictures:shuffle(items), words:shuffle(items), paired:new Set(), selected:null});
+  } else if (mode === 'rodear') {
+    const initials = [...new Set(allWords.map(circleInitial))].filter(char => allWords.filter(item => circleInitial(item) === char).length >= 2);
+    practice.questions = shuffle(initials).slice(0,5).map(char => {
+      const matches = shuffle(allWords.filter(item => circleInitial(item) === char)).slice(0,2);
+      const others = shuffle(allWords.filter(item => circleInitial(item) !== char)).slice(0,4);
+      return {char,options:shuffle([...matches,...others])};
+    });
+  } else if (mode === 'completar') {
+    practice.questions = shuffle(pool).slice(0,5).map(item => {
+      const char = firstArabic(item);
+      const distractors = Array.from(answerGroups.find(group => group.includes(char)) ?? '').filter(c => c !== char);
+      const choices = [...new Set([...distractors,...shuffle(Array.from('أبتثجدذرسشعغفقكمهوي'))])].filter(c => c !== char);
+      // Strip the hidden letter and its marks, not the marks on the remaining letters.
+      return {item,char,tail:item.ar.replace(/^[\u0621-\u064A][\u064B-\u065F\u0670]*/,''),options:shuffle([char,...choices.slice(0,3)])};
+    });
+  } else if (mode === 'ordenar') {
+    practice.questions = shuffle(pool.filter(item => /^[ء-ي]{2,7}$/.test(plain(item.ar)))).slice(0,5).map(item => {
+      const chars = Array.from(plain(item.ar));
+      return {item,chars,tiles:shuffledTiles(chars)};
+    });
+  } else if (mode === 'prueba') {
+    const letter = shuffle(letters)[0];
+    practice.questions = [{item:letter,options:practiceOptions(letter,letters)},...Object.values(categories).map(cat => {
+      const pool = cat === categories.numeros ? cat.items.slice(0,10) : cat.items;
+      const item = shuffle(pool)[0];
+      return {item,options:practiceOptions(item,pool)};
+    })];
+  }
+}
+function resetPracticeTurn() {
+  Object.assign(practice,{chosen:new Set(),wrong:new Set(),picked:[],solved:false,attempted:false,feedback:''});
+}
+function practiceButton(action, label, klass='hear', extra='') {
+  return `<button class="${klass}" type="button" data-practice="${action}" ${extra}>${label}</button>`;
+}
+function practiceMenu() {
+  return `<div class="section-head"><h2 id="practice-focus" tabindex="-1">Practicar</h2></div>
+    <div class="practice-menu" dir="rtl">${Object.entries(practiceModes).map(([key, mode]) =>
+      practiceButton('open',`<span class="practice-card-icon">${icon(mode.icon)}</span>${arText(mode.ar)}<strong dir="ltr">${mode.label}</strong>`,'practice-card',`data-value="${key}" style="--tint:var(--${mode.tint})"`)).join('')}</div>`;
+}
+function practiceTopicPicker() {
+  if (!['unir','completar','ordenar'].includes(practice.mode)) return '';
+  const options = [...(practice.mode === 'unir' ? [] : [['todos',{label:'Todos los temas'}]]), ...Object.entries(categories)];
+  return `<select class="practice-select" id="practice-topic" aria-label="Tema">${options.map(([key,cat]) => `<option value="${key}" ${key === practice.topic ? 'selected' : ''}>${cat.label}</option>`).join('')}</select>`;
+}
+function renderPractice(focus = '') {
+  if (!practice) screen.innerHTML = practiceMenu();
+  else {
+    const {mode} = practice;
+    const info = practiceModes[mode];
+    screen.innerHTML = `<div class="practice-top">${practiceButton('menu',`${icon('arrow')} Practicar`,'hear practice-back')}${practiceTopicPicker()}</div>
+      <div class="game practice-game"><div class="practice-heading"><h2 id="practice-focus" tabindex="-1">${info.label}</h2>${arText(info.ar)}</div>
+      <div id="practice-task">${practiceTask()}</div></div>`;
+    if (mode === 'repasar') initTracing();
+  }
+  if (focus) screen.querySelector(focus)?.focus({preventScroll:true});
+}
+function practiceResult(count, total, pair=false) {
+  return `${renderProgress(total,total)}<div class="summary"><div class="big-star" aria-hidden="true">★</div><h3 id="practice-round" tabindex="-1">¡Ficha completada!</h3><p>${pair ? `${count} parejas` : `${count} de ${total} a la primera`}</p></div>${practiceButton('restart',`Otra ficha ${icon('arrow')}`,'next')}`;
+}
+function practicePairBoard() {
+  const {paired,pictures,words,selected} = practice;
+  if (paired.size === pictures.length) return practiceResult(paired.size,pictures.length,true);
+  return `${renderProgress(pictures.length,paired.size)}<span id="practice-round" class="question-count" tabindex="-1">${paired.size} / ${pictures.length}</span>
+    <div class="practice-pair-board" dir="rtl">${[['words',words],['pictures',pictures]].map(([side,items]) =>
+      `<div role="group" aria-label="${side === 'words' ? 'Palabras en árabe' : 'Pistas'}">${items.map((item,i) =>
+        practiceButton('pair',`${side === 'words' ? arText(item.ar) : practiceIcon(item)}${paired.has(item) ? `<span class="pair-mark" aria-label="Pareja ${[...paired].indexOf(item)+1}">${[...paired].indexOf(item)+1}</span>` : ''}`,
+          'answer practice-pair',`data-side="${side}" data-value="${i}" aria-pressed="${selected?.side === side && selected.item === item}" ${paired.has(item) ? 'data-right disabled' : ''}`)).join('')}</div>`).join('')}</div>`;
+}
+function practiceTrace() {
+  const item = letters[practice.turn];
+  return `<div class="trace-step" dir="rtl">${practiceButton('traceprev',icon('arrow'),'hear','aria-label="Letra anterior" ' + (practice.turn === 0 ? 'disabled' : ''))}
+    <span id="practice-round" class="question-count" tabindex="-1" dir="ltr">${practice.turn + 1} / ${letters.length} · ${item.es}</span>
+    ${practiceButton('tracenext',icon('arrow'),'hear','aria-label="Letra siguiente" ' + (practice.turn === letters.length-1 ? 'disabled' : ''))}</div>
+    <div class="trace-page"><div class="trace-line" aria-hidden="true"></div>${arText(item.ar,'trace-model')}<canvas width="640" height="380" role="img" aria-label="Zona para repasar ${item.es} con el dedo"></canvas></div>
+    <div class="spell-actions">${practiceButton('traceclear','Borrar')}${practiceButton('sound',`${icon('sound')} Escuchar`)}</div>`;
+}
+function practiceRound(q) {
+  const {mode,solved,chosen,wrong,picked} = practice;
+  const opts = (items, content, klass='') => `<div class="answers practice-answers ${klass}" role="group" aria-label="Respuestas" dir="rtl">${items.map((item,i) => practiceButton('option',content(item),'answer',`data-value="${i}" ${klass === 'circle-answers' ? `aria-pressed="${chosen.has(i)}"` : ''} ${wrong.has(i) ? 'data-wrong' : ''} ${solved && (q.item === item || q.char === item || (mode === 'rodear' && circleInitial(item) === q.char)) ? 'data-right' : ''} ${solved || (wrong.has(i) && mode !== 'rodear') ? 'aria-disabled="true"' : ''}`)).join('')}</div>`;
+  if (mode === 'rodear') return `<div class="practice-prompt circle-prompt"><strong>Empiezan por</strong>${arText(q.char === 'ه' ? 'هـ' : q.char)}</div>${opts(q.options, item => arText(item.ar),'circle-answers')}
+    <div class="spell-actions">${practiceButton('check','Comprobar','hear',!chosen.size || solved ? 'disabled' : '')}</div>`;
+  if (mode === 'completar') return `<div class="practice-prompt">${practiceIcon(q.item)}${solved ? arText(q.item.ar) : `<span class="word-blank" dir="rtl">${arText('□' + q.tail)}</span>`}</div>${opts(q.options, item => arText(item),'letter-answers')}`;
+  if (mode === 'ordenar') return `<div class="practice-prompt">${practiceIcon(q.item)}${solved ? arText(q.item.ar) : ''}</div>
+    <div class="spell-slots practice-slots" dir="rtl" role="status" aria-label="Letras elegidas">${q.chars.map((_,i) => `<span>${picked[i] === undefined ? '' : arText(q.tiles[picked[i]])}</span>`).join('')}</div>
+    <div class="spell-bank" dir="rtl" role="group" aria-label="Letras disponibles">${q.tiles.map((char,i) => practiceButton('tile',arText(char),'answer',`data-value="${i}" aria-disabled="${solved || picked.includes(i)}"`)).join('')}</div>
+    <div class="spell-actions">${practiceButton('undo','Quitar última','hear',!picked.length || solved ? 'disabled' : '')}${practiceButton('check','Comprobar','hear',picked.length !== q.chars.length || solved ? 'disabled' : '')}</div>`;
+  const isLetter = !q.item.key;
+  return `<div class="practice-prompt">${isLetter ? `<strong>${q.item.es}</strong>` : practiceIcon(q.item)}</div>${opts(q.options,item => arText(item.ar),isLetter ? 'letter-answers' : '')}`;
+}
+function practiceTask() {
+  const {mode,turn,questions,solved,feedback,score} = practice;
+  if (mode === 'repasar') return practiceTrace();
+  if (mode === 'unir') return practicePairBoard() + `<p class="feedback" id="practice-feedback" role="status">${feedback}</p>`;
+  if (turn >= questions.length) return practiceResult(score,questions.length);
+  return `${renderProgress(questions.length,turn)}<span id="practice-round" class="question-count" tabindex="-1">${turn + 1} / ${questions.length}</span>
+    ${practiceRound(questions[turn])}<p class="feedback" id="practice-feedback" role="status">${feedback}</p>
+    ${practiceButton('next',`${turn === questions.length - 1 ? 'Ver resultado' : 'Siguiente'} ${icon('arrow')}`,'next',solved ? '' : 'hidden')}`;
+}
+function refreshPractice(focus) {
+  screen.querySelector('#practice-task').innerHTML = practiceTask();
+  if (practice.mode === 'repasar') initTracing();
+  if (focus) screen.querySelector(focus)?.focus({preventScroll:true});
+}
+function initTracing() {
+  const canvas = screen.querySelector('.trace-page canvas');
+  const ctx = canvas.getContext('2d');
+  const clear = screen.querySelector('[data-practice="traceclear"]');
+  let pointer = null;
+  let last;
+  ctx.strokeStyle = '#245e88';
+  ctx.fillStyle = '#245e88';
+  ctx.lineWidth = 11;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  function point(e) {
+    const b = canvas.getBoundingClientRect();
+    return [(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height];
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (pointer !== null || e.button !== 0) return;
+    pointer = e.pointerId;
+    canvas.setPointerCapture(pointer);
+    last = point(e);
+    ctx.beginPath();
+    ctx.arc(...last,ctx.lineWidth/2,0,Math.PI*2);
+    ctx.fill();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== pointer) return;
+    const next = point(e);
+    ctx.beginPath();
+    ctx.moveTo(...last);
+    ctx.lineTo(...next);
+    ctx.stroke();
+    last = next;
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,e => {
+    if (e.pointerId === pointer) pointer = null;
+  });
+  clear.addEventListener('click',() => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  });
+}
+function handlePractice(button) {
+  const {practice:action,value,side} = button.dataset;
+  if (!action || button.getAttribute('aria-disabled') === 'true') return;
+  const index = Number(value);
+  if (action === 'open' || action === 'menu' || action === 'restart') {
+    clearSound();
+    if (action === 'menu') practice = null;
+    else if (action === 'open') newPractice(value);
+    else newPractice(practice.mode,practice.topic);
+    return renderPractice('#practice-focus');
+  }
+  if (action === 'sound') return speak(letters[practice.turn],button);
+  if (action === 'traceprev' || action === 'tracenext') {
+    clearSound();
+    practice.turn += action === 'traceprev' ? -1 : 1;
+    return refreshPractice('#practice-round');
+  }
+  if (action === 'pair') {
+    const item = practice[side][index];
+    const {selected,paired} = practice;
+    if (paired.has(item)) return;
+    if (!selected || selected.side === side) {
+      practice.selected = selected?.item === item ? null : {side,item};
+      practice.feedback = '';
+    } else {
+      if (selected.item === item) paired.add(item);
+      practice.feedback = selected.item === item ? '¡Pareja encontrada! ✓' : 'Prueba otra pareja.';
+      practice.selected = null;
+    }
+    refreshPractice();
+    const focus = paired.size === practice.pictures.length ? screen.querySelector('#practice-round') :
+      screen.querySelector(`[data-side="${side}"][data-value="${value}"]:not(:disabled)`) ?? screen.querySelector(`[data-side="${side}"]:not(:disabled)`);
+    focus?.focus({preventScroll:true});
+    return;
+  }
+  const q = practice.questions?.[practice.turn];
+  if (!q) return;
+  if (action === 'next' && practice.solved) {
+    practice.turn++;
+    resetPracticeTurn();
+    return refreshPractice('#practice-round');
+  }
+  if (practice.solved) return;
+  if (action === 'tile') {
+    if (!practice.picked.includes(index) && practice.picked.length < q.chars.length) practice.picked.push(index);
+    practice.feedback = '';
+    return refreshPractice(practice.picked.length === q.chars.length ? '[data-practice="check"]' : '[data-practice="tile"]:not([aria-disabled="true"])');
+  }
+  if (action === 'undo') {
+    const i = practice.picked.pop();
+    practice.feedback = '';
+    return refreshPractice(`[data-practice="tile"][data-value="${i}"]`);
+  }
+  if (action === 'option' && practice.mode === 'rodear') {
+    if (practice.chosen.has(index)) practice.chosen.delete(index);
+    else practice.chosen.add(index);
+    practice.wrong.clear();
+    practice.feedback = '';
+    return refreshPractice(`[data-practice="option"][data-value="${index}"]`);
+  }
+  let correct;
+  if (action === 'check' && practice.mode === 'rodear') {
+    const targets = q.options.map((item,i) => circleInitial(item) === q.char ? i : -1).filter(i => i !== -1);
+    practice.wrong = new Set([...practice.chosen].filter(i => !targets.includes(i)));
+    correct = practice.wrong.size === 0 && targets.every(i => practice.chosen.has(i));
+  } else if (action === 'check' && practice.mode === 'ordenar') {
+    correct = practice.picked.map(i => q.tiles[i]).join('') === q.chars.join('');
+    if (!correct) practice.picked = [];
+  } else if (action === 'option') {
+    correct = q.options[index] === (q.char ?? q.item);
+    if (!correct) practice.wrong.add(index);
+  } else return;
+  if (correct && !practice.attempted) practice.score++;
+  if (!correct) practice.attempted = true;
+  practice.solved = correct || practice.mode === 'prueba';
+  practice.feedback = correct ? '¡Muy bien! ✓' : practice.mode === 'prueba' ? 'Incorrecto. ✓ indica la respuesta.' : practice.mode === 'rodear' && !practice.wrong.size ? 'Te falta alguna.' : 'Prueba otra vez.';
+  refreshPractice(practice.solved ? '[data-practice="next"]' : action === 'option' ? '[data-practice="option"]:not([aria-disabled="true"])' : practice.mode === 'ordenar' ? '[data-practice="tile"]' : '[data-practice="check"]');
+}
+screen.addEventListener('change',event => {
+  if (route !== 'practicar' || event.target.id !== 'practice-topic') return;
+  newPractice(practice.mode,event.target.value);
+  renderPractice('#practice-topic');
+});
+
 // Worksheets share the on-screen alphabet and vocabulary so their models stay in sync.
 const sheetWord = (category, name) => categories[category].items.find(item => item.es === name);
 const workbook = [
@@ -342,6 +597,7 @@ const workbook = [
 const printArea = document.getElementById('print-area');
 function renderWorksheets() {
   screen.innerHTML = `<div class="section-head worksheet-heading"><h2>Fichas para imprimir</h2></div>
+    <a class="worksheet-pdf worksheet-practice" href="#practicar">${icon('pencil')} Practicar en la app ${icon('arrow')}</a>
     <a class="worksheet-pdf" href="./fichas-arabe-a4.pdf" target="_blank" rel="noopener">${icon('download')} Abrir PDF completo <small>A4</small></a>
     <ul class="worksheet-list">${workbook.map(sheet => `<li><button type="button" class="worksheet-button" data-sheet="${sheet.id}" aria-label="Imprimir: ${sheet.title}, ${sheet.pages} ${sheet.pages === 1 ? 'página' : 'páginas'}"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>${sheet.pages === 1 ? '1 página' : `${sheet.pages} páginas`}</small></span>${icon('printer')}</button></li>`).join('')}</ul>`;
 }
@@ -405,6 +661,7 @@ window.addEventListener('hashchange',() => navigate());
 screen.addEventListener('click',event => {
   const b = event.target.closest('button');
   if (!b) return;
+  if (route === 'practicar') return handlePractice(b);
   const data = b.dataset;
   if (data.sheet) {
     printArea.innerHTML = getSheetPages(data.sheet);

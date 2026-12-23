@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'mi-primer-arabe-';
-const version = `${prefix}v14`;
+const version = `${prefix}v15`;
 const root = new URL(self.registration.scope);
 const files = ['./','./index.html','./style.css','./app.js','./arabic.woff','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./fichas-arabe-a4.pdf']
   .map(path => new URL(path, root).href);
