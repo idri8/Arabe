@@ -1,6 +1,6 @@
 'use strict';
 const prefix = 'mi-primer-arabe-';
-const version = `${prefix}v22`;
+const version = `${prefix}v23`;
 const root = new URL(self.registration.scope);
 const sheetIds = ['letras', ...Array.from({length:28}, (_, i) => `letra-${i+1}`), 'numeros', 'animales', 'familia', 'colores', 'prueba', 'soluciones'];
 const pdfs = new Set(['./fichas-arabe-a4.pdf', ...sheetIds.map(id => `./fichas/${id}.pdf`)].map(path => new URL(path, root).href));
