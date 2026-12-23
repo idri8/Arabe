@@ -228,3 +228,8 @@
 .worksheet-practice>.ico:last-child{margin-inline-start:auto;width:18px}
 .circle-prompt strong{font-size:.9rem}
 @media(max-width:359px){.nav a{font-size:.69rem}}
+
+/* Center the single card in the last alphabet row on narrow screens. */
+@media not all and (min-width:580px){
+  #screen > .grid:not(.word-grid) > .tile:last-child:nth-child(3n+1){grid-column:2}
+}
