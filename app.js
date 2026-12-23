@@ -1,8 +1,8 @@
 'use strict';
 
-// List forms for listening in isolation. The Latin spellings are just a reading aid.
+// Teaching glyphs and spoken samples are separate so the display never changes the audio.
 const letters = [
-  ['ا','Alif','أَلِف'], ['ب','Ba','بَاء'], ['ت','Ta','تَاء'], ['ث','Tha','ثَاء'],
+  ['أ','Alif','أَلِف'], ['ب','Ba','بَاء'], ['ت','Ta','تَاء'], ['ث','Tha','ثَاء'],
   ['ج','Yim','جِيم'], ['ح','Ḥa','حَاء'], ['خ','Ja','خَاء'], ['د','Dal','دَال'],
   ['ذ','Dhal','ذَال'], ['ر','Ra','رَاء'], ['ز','Zay','زَاي'], ['س','Sin','سِين'],
   ['ش','Shin','شِين'], ['ص','Ṣad','صَاد'], ['ض','Ḍad','ضَاد'], ['ط','Ṭa','طَاء'],
@@ -38,6 +38,10 @@ const categories = {
     ['حِصَان','Caballo','horse'], ['بَقَرَة','Vaca','cow'], ['قِرْد','Mono','monkey'],
     ['خَرُوف','Oveja','sheep'], ['بَطَّة','Pato','duck'], ['سُلَحْفَاة','Tortuga','turtle'],
     ['عُصْفُور','Pájaro','bird'], ['دَجَاجَة','Gallina','hen'],
+    ['زَرَافَة','Jirafa','giraffe'], ['نَمِر','Tigre','tiger'], ['دُبّ','Oso','bear'],
+    ['ثَعْلَب','Zorro','fox'], ['تِمْسَاح','Cocodrilo','crocodile'], ['ثُعْبَان','Serpiente','snake'],
+    ['بُومَة','Búho','owl'], ['حُوت','Ballena','whale'], ['قِرْش','Tiburón','shark'],
+    ['فَرَاشَة','Mariposa','butterfly'], ['أُخْطُبُوط','Pulpo','octopus'], ['جَمَل','Camello','camel'],
   ]},
   familia: {label:'Familia', icon:'house', items:[
     ['أُمّ','Madre','person'], ['أَب','Padre','person'], ['أُخْت','Hermana','person'],
@@ -62,6 +66,9 @@ const gameModes = {
   numeros: {label:'Números', icon:'numbers', prompt:'¿Cómo se dice este número?'},
   colores: {label:'Colores', icon:'palette', prompt:'¿Cómo se dice este color?'},
   parejas: {label:'Parejas', icon:'star', prompt:'Une cada palabra con su pareja.'},
+  animales: {label:'Animales', icon:'paw', prompt:'¿Qué animal ves?'},
+  dictado: {label:'Dictado', icon:'sound', prompt:'Escucha y elige la palabra.'},
+  ordenar: {label:'Ordenar', icon:'cards', prompt:'Ordena las letras de derecha a izquierda.'},
 };
 let route = '';
 let category = 'numeros';
@@ -69,7 +76,8 @@ let speechId = 0;
 let audioTimer;
 let currentSpeech;
 let game;
-// Portable line drawings for the new animal cards; no emoji font is required.
+let level = 2;
+// Embedded drawings work without an emoji font or a network connection.
 const animalIcons = {
   horse:'<path d="M6 20c.5-2.5 2-4.5 3-6l-3 1-3-2 5-5 2-5 2 2 3-2 1 3c3 2 4 5 4 9v5H6Z"/><path d="M12 9h.01m3-3c1 3 1 6 4 9"/>',
   cow:'<path d="M7 8C3 8 2 6 2 4c3 0 4 1 5 3m10 1c4 0 5-2 5-4-3 0-4 1-5 3M7 10 3 9c-1 3 2 4 4 4m10-3 4-1c1 3-2 4-4 4m-10 3v-5a5 5 0 0 1 10 0v5"/><rect x="6" y="15" width="12" height="5" rx="2.5"/><path d="M9 12h.01m6 0h.01m-5 5.5h.01m4 0h.01"/>',
@@ -79,6 +87,18 @@ const animalIcons = {
   turtle:'<path d="M4 15a7 7 0 0 1 14 0H4Zm14 0c0-2.5 2-4 3-3 .8 1.5.1 3-1.5 3H18ZM4 14l-2-1m5 2-1 3m9-3 1 3M8 15l1-3h4l1 3m-3-7v4"/>',
   bird:'<path d="M4 11c1 5 4 7 8 7s7-3 7-7l3-2-3-1a3 3 0 0 0-6 1v2l-9-3v3Z"/><path d="M7 11c1 3 2 4 5 4m4-6h.01m-6 9-1 2m4-2 1 2"/>',
   hen:'<path d="M3 10c0 5 3 8 8 8 4 0 7-2.5 7-7l4-2-4-1a3 3 0 0 0-6 1v3C8 14 6 12 3 10Z"/><path d="M13 6c-1-2 1-3 2-1 0-2 3-2 3 0l-1 2m-7 11-1 3m4-3 1 3m-7-8c1 2 3 3 5 2m3-6h.01"/>',
+  giraffe:'<path d="m6 20 3-11V6l2 1 1-4m3 4 1-4m-5 4 5 1 4 3-2 2-4-1-1 8H6Zm2-4 3 1m-1-5 2 1m3-3h.01"/>',
+  tiger:'<path d="M5 8C1 5 4 2 8 5a13 13 0 0 1 8 0c4-3 7 0 3 3 2 3 3 6 1 8-2 3-5 4-8 4s-6-1-8-4C2 14 3 11 5 8Zm5-3 2 4 2-4M4 11l3 1m-3 3 3-1m13-3-3 1m3 3-3-1m-7 0 2 1 2-1m-2 1v2m-3-6h.01m6 0h.01"/>',
+  bear:'<path d="M6 8a3 3 0 1 1 3-4 10 10 0 0 1 6 0 3 3 0 1 1 3 4c2 2 2 4 2 6 0 4-3 6-8 6s-8-2-8-6c0-2 0-4 2-6Z"/><ellipse cx="12" cy="15" rx="3.5" ry="2.5"/><path d="M8 11h.01m8 0h.01m-5 3h2"/>',
+  fox:'<path d="m3 4 6 4h6l6-4-1 9-8 7-8-7-1-9Zm2 10c3-2 5 0 7 3 2-3 4-5 7-3m-9-3h.01m4 0h.01m-3 7h2"/>',
+  crocodile:'<path d="M2 11h6l2-4h5l2 3h5v5h-4l-2 3H6l-4-3v-4Zm1 3h18m-15 0 1 2 2-2 2 2 2-2 2 2 2-2m-5-4h.01m7 2h.01"/>',
+  snake:'<path d="M20 6h-5a3 3 0 0 0 0 6h2a3.5 3.5 0 0 1 0 7H5a2 2 0 0 1 0-4h7m6-6h.01m2 0h2m0-1v2"/>',
+  owl:'<path d="M5 8 4 4l5 2h6l5-2-1 4c2 2 2 5 1 8-1 3-4 5-8 5s-7-2-8-5c-1-3-1-6 1-8Z"/><circle cx="8.5" cy="11" r="2.5"/><circle cx="15.5" cy="11" r="2.5"/><path d="m11 14 1 2 1-2m-6 4 2 1m6 0 2-1"/>',
+  whale:'<path d="M3 12c2-3 7-4 11 0l3 2c0-3 2-5 5-5 0 3-1 5-4 6-1 4-6 5-10 4-4-1-7-4-5-7Zm1 3h5m-1-2h.01M9 6V3m2 4 2-2M7 7 5 5"/>',
+  shark:'<path d="M2 13c3-3 6-4 9-4l3-5 1 5 4 2 3-4v11l-3-4c-4 4-11 5-17 1v-2Zm1 1h5l2 2m-4-4h.01m7 0-1 3"/>',
+  butterfly:'<path d="M12 11C8 5 3 3 2 7c-1 3 1 6 5 6-5 1-4 6-1 7 3 1 5-2 6-5 1 3 3 6 6 5 3-1 4-6-1-7 4 0 6-3 5-6-1-4-6-2-10 4Zm0 0v7m0-7-2-4m2 4 2-4"/>',
+  octopus:'<path d="M6 13V9a6 6 0 0 1 12 0v4c0 3 2 3 3 1m-3 0c0 5 2 6 4 4M6 13c0 3-2 3-3 1m3 0c0 5-2 6-4 4m7-3c0 5-1 6-3 6m9-6c0 5 1 6 3 6m-6-5v5m-2-10h.01m4 0h.01"/>',
+  camel:'<path d="M3 19v-5c0-2 2-3 3-5 1-2 3-1 4 1 1-3 4-2 5 0l2 1 1-6 2-1 2 2v2h-2v6l-3 2v4m-12 0v-4h9v4m6-14h.01"/>',
 };
 const icon = id => animalIcons[id]
   ? `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${animalIcons[id]}</svg>`
@@ -162,17 +182,43 @@ function renderWords() {
       ${arText(word.ar)}<span class="word-label" dir="ltr">${word.es}${word.number ? `<small aria-hidden="true">${word.number}</small>` : ''}</span></button>`).join('')}</div>`;
 }
 
+const answerGroups = ['بتث','جحخ','دذ','رز','سش','صض','طظ','عغ','فق','كه','ني','ألو'];
+const plain = word => word.normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'');
+const spellWords = allWords.filter(({ar}) => /^[ء-ي]{3,6}$/.test(plain(ar)) && !ar.includes('ّ'));
+
+function shuffledTiles(letters, extra) {
+  const chars = [...letters, ...(extra ? [extra] : [])];
+  const mixed = shuffle(chars);
+  if (mixed.slice(0,letters.length).join('') === letters.join('')) {
+    const swap = mixed.findIndex(char => char !== mixed[0]);
+    if (swap > 0) [mixed[0],mixed[swap]] = [mixed[swap],mixed[0]];
+  }
+  return mixed;
+}
 function newGame(mode) {
+  const harder = level === 2;
   if (mode === 'parejas') {
-    const words = shuffle(allWords).slice(0,4);
+    const topical = Object.values(categories)[Math.floor(Math.random()*Object.keys(categories).length)].items;
+    const words = shuffle(harder ? topical : allWords).slice(0,harder ? 6 : 4);
     game = {mode, ar:shuffle(words), es:shuffle(words), selected:null, matched:new Set(), feedback:''};
     return;
   }
-  const pool = mode === 'letras' ? letters : categories[mode]?.items ?? allWords;
-  game = {mode, questions:shuffle(pool).slice(0,5).map(item => {
+  const pool = mode === 'letras' ? letters : mode === 'ordenar' ? spellWords : categories[mode]?.items ?? allWords;
+  game = {mode, questions:shuffle(pool).slice(0,harder ? 8 : 5).map(item => {
+    if (mode === 'ordenar') {
+      const chars = Array.from(plain(item.ar));
+      const extra = harder ? shuffle(Array.from('بتجدرسعفكمهوي').filter(c => !chars.includes(c)))[0] : '';
+      return {item, chars, tiles:shuffledTiles(chars,extra)};
+    }
     const similar = mode === 'letras' ? pool : categories[item.key].items;
-    return {item, options:shuffle([item,...shuffle(similar.filter(p => p !== item)).slice(0,2)])};
-  }), turn:0, wrong:new Set(), right:false, firstTry:0};
+    const wrong = shuffle(similar.filter(p => p !== item));
+    if (harder && item.number) wrong.sort((a,b) => Math.abs(a.number - item.number) - Math.abs(b.number - item.number));
+    if (harder && mode === 'letras') {
+      const group = answerGroups.find(set => set.includes(item.ar[0])) ?? '';
+      wrong.sort((a,b) => Number(group.includes(b.ar[0])) - Number(group.includes(a.ar[0])));
+    }
+    return {item, options:shuffle([item,...wrong.slice(0,harder ? 3 : 2)])};
+  }), turn:0, wrong:new Set(), right:false, firstTry:0, picked:[], attempted:false, hint:false};
 }
 function renderProgress(total, completed) {
   return `<div class="progress" aria-hidden="true" style="--steps:${total}">${Array.from({length:total},(_,i) => `<i ${i < completed ? 'data-past' : i === completed ? 'data-now' : ''}></i>`).join('')}</div>`;
@@ -192,22 +238,45 @@ function renderQuiz() {
   const total = questions.length;
   if (turn >= total) return renderProgress(total,turn) + renderSummary(game.firstTry === total ? '¡Todas a la primera!' : `${game.firstTry} de ${total} a la primera.`);
   const {item,options} = questions[turn];
-  const arabicAnswers = mode === 'numeros' || mode === 'colores';
-  const prompt = mode === 'numeros' ? `<bdi class="quiz-number" dir="ltr">${item.number}</bdi>` : mode === 'colores' ? `<span class="quiz-color" role="img" aria-label="${item.es}" style="--swatch:${item.visual}"></span>` : `${arText(item.ar)}<button type="button" class="hear" data-audio="0">${icon('sound')} Escuchar</button>`;
+  const arabicAnswers = ['numeros','colores','animales','dictado'].includes(mode);
+  const prompt = mode === 'numeros' ? `<bdi class="quiz-number" dir="ltr">${item.number}</bdi>` :
+    mode === 'colores' ? `<span class="quiz-color" role="img" aria-label="${item.es}" style="--swatch:${item.visual}"></span>` :
+    mode === 'animales' ? `<span class="quiz-animal" role="img" aria-label="${item.es}">${icon(item.visual)}</span>` :
+    mode === 'dictado' ? `<div class="hear-actions"><button type="button" class="hear" data-audio="0">${icon('sound')} Escuchar</button><button type="button" class="hear" data-hint aria-expanded="${game.hint}">Pista</button></div><p class="dictation-hint" aria-live="polite" ${game.hint ? '' : 'hidden'}>${game.hint ? item.es : ''}</p>` :
+    `${arText(item.ar)}<button type="button" class="hear" data-audio="0">${icon('sound')} Escuchar</button>`;
   return `${renderProgress(total,turn)}
     <span class="question-count" id="game-focus" tabindex="-1">RETO ${turn + 1} DE ${total}</span>
     <div class="prompt ${arabicAnswers ? 'visual-prompt' : ''}">${prompt}</div>
     <div class="answers ${arabicAnswers ? 'arabic-answers' : ''}" ${arabicAnswers ? 'dir="rtl"' : ''} role="group" aria-label="Respuestas">${options.map((opt,i) => `<button type="button" class="answer" data-answer="${i}">${arabicAnswers ? arText(opt.ar) : opt.es}</button>`).join('')}</div>
     <p class="feedback" role="status"></p><button class="next" data-next hidden type="button">${turn === total - 1 ? 'Ver resultado' : 'Siguiente'} ${icon('arrow')}</button>`;
 }
+function renderSpelling() {
+  const {turn,questions,picked,right} = game;
+  const total = questions.length;
+  if (turn >= total) return renderProgress(total,turn) + renderSummary(game.firstTry === total ? '¡Todas a la primera!' : `${game.firstTry} de ${total} a la primera.`);
+  const {item,chars,tiles} = questions[turn];
+  return `${renderProgress(total,turn)}
+    <span class="question-count" id="game-focus" tabindex="-1">RETO ${turn + 1} DE ${total}</span>
+    <div class="prompt spelling-prompt"><strong>${item.es}</strong>${level === 1 && !right ? arText(item.ar) : right ? arText(item.ar) : ''}</div>
+    <div class="spell-slots" dir="rtl" aria-label="Letras elegidas" role="status">${chars.map((_,i) => `<span>${picked[i] === undefined ? '' : arText(tiles[picked[i]])}</span>`).join('')}</div>
+    <div class="spell-bank" dir="rtl" role="group" aria-label="Letras disponibles">${tiles.map((char,i) => `<button type="button" class="answer" data-tile="${i}" aria-disabled="${right || picked.includes(i)}">${arText(char)}</button>`).join('')}</div>
+    <div class="spell-actions"><button type="button" class="hear" data-undo ${!picked.length || right ? 'disabled' : ''}>Quitar última</button><button type="button" class="hear" data-check ${picked.length !== chars.length || right ? 'disabled' : ''}>Comprobar</button></div>
+    <p class="feedback" role="status">${right ? '¡Muy bien! ✦' : game.spellFeedback ?? ''}</p>
+    <button class="next" data-next ${right ? '' : 'hidden'} type="button">${turn === total - 1 ? 'Ver resultado' : 'Siguiente'} ${icon('arrow')}</button>`;
+}
 function renderGame() {
   if (!game) newGame('letras');
   const {mode} = game;
   const count = mode === 'parejas' ? `${game.ar.length} parejas` : `${game.questions.length} retos`;
   screen.innerHTML = `<div class="section-head"><div><h2>¡A jugar!</h2><p>${gameModes[mode].prompt}</p></div><span class="count">${count}</span></div>
+    <div class="game-levels" role="group" aria-label="Dificultad">${[1,2].map(n => `<button type="button" class="chip" data-level="${n}" aria-pressed="${n === level}">Nivel ${n}</button>`).join('')}</div>
     <div class="game-modes" role="group" aria-label="Tipo de juego">${Object.entries(gameModes).map(([key,item]) => `<button type="button" class="chip" data-mode="${key}" aria-pressed="${mode === key}">${icon(item.icon)}${item.label}</button>`).join('')}</div>
-    <div class="game">${mode === 'parejas' ? renderPairs() : renderQuiz()}</div>`;
-  if (mode !== 'parejas' && game.turn < game.questions.length && (game.right || game.wrong.size)) refreshAnswer();
+    <div class="game">${mode === 'parejas' ? renderPairs() : mode === 'ordenar' ? renderSpelling() : renderQuiz()}</div>`;
+  if (mode !== 'parejas' && mode !== 'ordenar' && game.turn < game.questions.length && (game.right || game.wrong.size)) refreshAnswer();
+}
+function updateSpelling(focus) {
+  screen.querySelector('.game').innerHTML = renderSpelling();
+  screen.querySelector(focus)?.focus({preventScroll:true});
 }
 function choosePair(button) {
   const {side,pair} = button.dataset;
@@ -288,7 +357,46 @@ screen.addEventListener('click',event => {
     clearSound();
     newGame(data.mode);
     renderGame();
-    screen.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    screen.querySelector(`[data-mode="${game.mode}"]`)?.focus({preventScroll:true});
+  } else if (data.level && Number(data.level) !== level) {
+    clearSound();
+    level = Number(data.level);
+    newGame(game.mode);
+    renderGame();
+    screen.querySelector(`[data-level="${level}"]`)?.focus({preventScroll:true});
+  } else if (data.hint !== undefined) {
+    game.hint = !game.hint;
+    const hint = screen.querySelector('.dictation-hint');
+    hint.hidden = !game.hint;
+    hint.textContent = game.hint ? game.questions[game.turn].item.es : '';
+    b.setAttribute('aria-expanded',String(game.hint));
+    if (game.hint) game.attempted = true;
+  } else if (data.tile !== undefined) {
+    const index = Number(data.tile);
+    const {chars} = game.questions[game.turn];
+    if (game.right || game.picked.includes(index) || game.picked.length === chars.length) return;
+    game.picked.push(index);
+    game.spellFeedback = '';
+    updateSpelling(game.picked.length === chars.length ? '[data-check]' : `[data-tile]:not([aria-disabled="true"])`);
+  } else if (data.undo !== undefined) {
+    if (game.right || !game.picked.length) return;
+    const index = game.picked.pop();
+    game.spellFeedback = '';
+    updateSpelling(`[data-tile="${index}"]`);
+  } else if (data.check !== undefined) {
+    const {item,chars,tiles} = game.questions[game.turn];
+    if (game.right || game.picked.length !== chars.length) return;
+    if (game.picked.map(i => tiles[i]).join('') === chars.join('')) {
+      if (!game.attempted) game.firstTry++;
+      game.right = true;
+      updateSpelling('[data-next]');
+      speak(item,screen.querySelector('[data-next]'),{quiet:true});
+    } else {
+      game.attempted = true;
+      game.spellFeedback = '¡Casi! Prueba otro orden.';
+      game.picked = [];
+      updateSpelling('[data-tile]');
+    }
   } else if (data.pair !== undefined) {
     choosePair(b);
   } else if (data.answer !== undefined) {
@@ -296,9 +404,9 @@ screen.addEventListener('click',event => {
     if (game.right || game.wrong.has(index)) return;
     const q = game.questions[game.turn];
     if (q.options[index] === q.item) {
-      if (!game.wrong.size) game.firstTry++;
+      if (!game.wrong.size && !game.attempted) game.firstTry++;
       game.right = true;
-      if (game.mode === 'numeros' || game.mode === 'colores') speak(q.item,b,{quiet:true});
+      if (['numeros','colores','animales'].includes(game.mode)) speak(q.item,b,{quiet:true});
     } else {
       game.wrong.add(index);
     }
@@ -310,6 +418,10 @@ screen.addEventListener('click',event => {
       game.turn++;
       game.right = false;
       game.wrong = new Set();
+      game.picked = [];
+      game.attempted = false;
+      game.hint = false;
+      game.spellFeedback = '';
     }
     renderGame();
     screen.querySelector('#game-focus')?.focus({preventScroll:true});

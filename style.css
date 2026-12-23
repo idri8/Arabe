@@ -21,3 +21,22 @@
 .pair-column .answer .ar{display:inline-block;font-size:1.2rem;line-height:1.45}
 .pair-column .answer[aria-pressed=true]{background:#ffebba;border-color:#9b6a29;box-shadow:inset 0 0 0 1px #9b6a29}
 @media(min-width:580px){.game-modes{grid-template-columns:repeat(5,minmax(0,1fr))}.game-modes .chip:last-child:nth-child(odd){grid-column:auto}}
+.game-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.game-modes .chip:last-child:nth-child(odd){grid-column:auto}
+.pair-column{grid-template-rows:none;grid-auto-rows:minmax(51px,auto)}
+.answers,.answers.arabic-answers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers .answer{min-height:48px;padding-inline:7px}
+.arabic-answers .answer .ar{display:inline-block;max-width:100%;white-space:normal;line-height:1.62}
+.quiz-animal{display:grid;place-items:center;width:84px;height:71px;border-radius:15px;background:#fff9ed}
+.quiz-animal .ico{width:52px;height:52px;stroke-width:1.55}
+.hear-actions,.spell-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.dictation-hint{margin:5px 0 0;font-weight:850}
+.spelling-prompt{align-content:center;text-align:center;min-height:77px}
+.spelling-prompt .ar{font-size:29px;line-height:1.5}
+.spell-slots,.spell-bank{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:10px}
+.spell-slots span:not(.ar){display:grid;place-items:center;min-width:35px;min-height:44px;border:1px dashed #89a99b;border-radius:9px;background:#f1f6ee}
+.spell-slots .ar,.spell-bank .ar{font-size:23px;line-height:1.4}
+.spell-bank .answer{min-width:44px;padding:3px 6px}
+.spell-bank .answer[aria-disabled=true],.spell-actions button:disabled{opacity:.45}
+.spell-actions{margin-top:9px}
+@media(min-width:580px){.game-modes{grid-template-columns:repeat(4,minmax(0,1fr))}.game-levels{max-width:350px}}
