@@ -13,10 +13,10 @@ const letters = [
 
 const categories = {
   numeros: {label:'Números', icon:'numbers', items:[
-    ['وَاحِد','Uno','١','1'], ['اِثْنَان','Dos','٢','2'], ['ثَلَاثَة','Tres','٣','3'],
-    ['أَرْبَعَة','Cuatro','٤','4'], ['خَمْسَة','Cinco','٥','5'], ['سِتَّة','Seis','٦','6'],
-    ['سَبْعَة','Siete','٧','7'], ['ثَمَانِيَة','Ocho','٨','8'], ['تِسْعَة','Nueve','٩','9'],
-    ['عَشَرَة','Diez','١٠','10'],
+    ['وَاحِد','Uno','1','1'], ['اِثْنَان','Dos','2','2'], ['ثَلَاثَة','Tres','3','3'],
+    ['أَرْبَعَة','Cuatro','4','4'], ['خَمْسَة','Cinco','5','5'], ['سِتَّة','Seis','6','6'],
+    ['سَبْعَة','Siete','7','7'], ['ثَمَانِيَة','Ocho','8','8'], ['تِسْعَة','Nueve','9','9'],
+    ['عَشَرَة','Diez','10','10'],
   ]},
   colores: {label:'Colores', icon:'palette', items:[
     ['أَحْمَر','Rojo','#e66467'], ['أَزْرَق','Azul','#549ae4'], ['أَخْضَر','Verde','#72b47a'],
@@ -79,15 +79,16 @@ function speak(item, button) {
   const id = speechId;
   const voices = synth?.getVoices().filter(voice => /^ar(?:[-_]|$)/i.test(voice.lang)) ?? [];
   // A local voice can also work offline; prefer one when several Arabic voices are available.
-  const voice = [...voices].sort((a,b) => Number(b.localService) - Number(a.localService) || Number(b.lang === 'ar-SA') - Number(a.lang === 'ar-SA'))[0];
+  const voice = [...voices].sort((a,b) => Number(b.lang.toLowerCase() === 'ar-sa') - Number(a.lang.toLowerCase() === 'ar-sa') || Number(b.localService) - Number(a.localService))[0];
   if (!voice || typeof window.SpeechSynthesisUtterance !== 'function') {
     soundMessage(`El navegador no tiene una voz en árabe disponible. Puedes seguir practicando sin audio.`);
     return;
   }
+  // Speak only the Arabic letter name or Arabic word, never its Spanish label.
   const message = new SpeechSynthesisUtterance(item.say);
   currentSpeech = message;
   message.voice = voice;
-  message.lang = voice.lang;
+  message.lang = 'ar-SA';
   message.rate = .83;
   const failure = () => {
     if (id !== speechId) return;
