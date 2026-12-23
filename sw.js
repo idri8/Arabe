@@ -1,10 +1,10 @@
 'use strict';
 const prefix = 'mi-primer-arabe-';
-const version = `${prefix}v23`;
+const version = `${prefix}v24`;
 const root = new URL(self.registration.scope);
 const sheetIds = ['letras', ...Array.from({length:28}, (_, i) => `letra-${i+1}`), 'numeros', 'animales', 'familia', 'colores', 'prueba', 'soluciones'];
 const pdfs = new Set(['./fichas-arabe-a4.pdf', ...sheetIds.map(id => `./fichas/${id}.pdf`)].map(path => new URL(path, root).href));
-const files = ['./','./index.html','./style.css','./app.js','./arabic.woff','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png']
+const files = ['./','./index.html','./style.css?v=24','./app.js?v=24','./fichas-vistas-v24.json','./arabic.woff','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png']
   .map(path => new URL(path, root).href).concat([...pdfs]);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(files.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
@@ -15,8 +15,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || !url.href.startsWith(root.href)) return;
-  if (pdfs.has(url.href)) {
-    event.respondWith(cachedPdf(event.request));
+  const pdfKey = url.search === '?v=24' ? new URL(url.pathname, root).href : url.href;
+  if (pdfs.has(pdfKey)) {
+    event.respondWith(cachedPdf(event.request, pdfKey));
     return;
   }
   if (event.request.mode === 'navigate') {
@@ -28,9 +29,9 @@ self.addEventListener('fetch', event => {
 });
 
 // Native PDF viewers can request part of the file, including when offline.
-async function cachedPdf(request) {
+async function cachedPdf(request, pdfKey) {
   const cache = await caches.open(version);
-  const pdf = await cache.match(request.url);
+  const pdf = await cache.match(pdfKey);
   if (!pdf) return fetch(request);
   const range = request.headers.get('Range');
   if (!range) return pdf;

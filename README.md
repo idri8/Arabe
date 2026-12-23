@@ -1,6 +1,6 @@
 # إقرأ
 
-Una app para aprender árabe en español. Tiene 28 letras, 80 tarjetas de vocabulario en cuatro temas y ocho juegos con dos niveles. La sección Practicar tiene fichas interactivas para unir, rodear, completar, ordenar, repasar con el dedo y hacer un mini test. Incluye fichas A4 de caligrafía, números, vocabulario, un mini examen y su hoja de soluciones, y 28 fichas ilustradas, una por letra. El PDF reúne 35 páginas A4, una por ficha. Al elegir una ficha se abre su PDF de una sola hoja A4, listo para imprimir desde el visor del navegador. No pide cuenta ni incorpora anuncios ni analítica.
+Una app para aprender árabe en español. Tiene 28 letras, 80 tarjetas de vocabulario en cuatro temas y ocho juegos con dos niveles. La sección Practicar tiene fichas interactivas para unir, rodear, completar, ordenar, repasar con el dedo y hacer un mini test. En Fichas hay un cuaderno ilustrado de 63 páginas A4: dos por cada una de las 28 letras y siete fichas de repaso. Elige una letra para ver sus páginas de vocabulario y caligrafía y de práctica, o descarga su PDF de dos páginas. Las fichas de repaso se abren en PDF por separado. No pide cuenta ni incorpora anuncios ni analítica.
 
 - Prueba local: `python -m http.server 8000` desde esta carpeta y abre `http://localhost:8000/`.
 - Publicación: sirve esta carpeta desde HTTPS como sitio estático. Las rutas del manifiesto y el service worker son relativas para admitir subcarpetas.
@@ -15,3 +15,5 @@ Una app para aprender árabe en español. Tiene 28 letras, 80 tarjetas de vocabu
 - [Master Arabic: Vocabulary by topic](https://masterarabic.org/arabic-vocabulary)
 
 La app incluye un subconjunto de Noto Sans Arabic. Véase `FONT-LICENSE.txt`.
+
+Los dibujos de las fichas ilustradas son originales o adaptaciones de [OpenMoji](https://openmoji.org/), bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Véase `LICENCIA-OPENMOJI.txt`.

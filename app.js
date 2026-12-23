@@ -631,16 +631,93 @@ const workbook = [
   {id:'prueba', title:'Mini examen', ar:'اخْتِبَارٌ صَغِيرٌ', icon:'star'},
   {id:'soluciones', title:'Soluciones', ar:'إِجَابَاتُ الِاخْتِبَارِ', icon:'check'},
 ];
-// Each printable sheet is the matching A4 page from the workbook.
 const sheetLink = id => `./fichas/${id}.pdf`;
+const illustratedSheetPdf = './fichas-arabe-a4.pdf?v=24';
+const letterPdf = id => `${sheetLink(id)}?v=24`;
+const worksheetPageTitles = ['Vocabulario y caligrafía', 'Práctica'];
+const worksheetPageDescriptions = ['vocabulario y caligrafía', 'siete ejercicios'];
+let worksheetLetter = 0;
+let worksheetPage = 0;
+let worksheetBook;
+let worksheetRender = 0;
+
+function loadWorksheetViews() {
+  return worksheetBook ??= fetch('./fichas-vistas-v24.json').then(r => {
+    if (!r.ok) throw Error('No se han cargado las fichas');
+    return r.json();
+  }).catch(error => { worksheetBook = undefined; throw error; });
+}
+function updateWorksheetPreview() {
+  const ticket = ++worksheetRender;
+  const {id,letter} = printLetters[worksheetLetter];
+  const heading = screen.querySelector('.worksheet-selected');
+  const summary = screen.querySelector('.worksheet-summary-letter');
+  const img = screen.querySelector('.worksheet-image');
+  const status = screen.querySelector('.worksheet-preview-status');
+  const download = screen.querySelector('.worksheet-letter-pdf');
+  heading.innerHTML = `${arText(worksheetGlyph(letter))} <span>${letter.es}</span>`;
+  summary.innerHTML = arText(worksheetGlyph(letter));
+  for (const button of screen.querySelectorAll('[data-worksheet-letter]'))
+    button.setAttribute('aria-pressed', String(Number(button.dataset.worksheetLetter) === worksheetLetter));
+  for (const button of screen.querySelectorAll('[data-worksheet-page]'))
+    button.setAttribute('aria-pressed', String(Number(button.dataset.worksheetPage) === worksheetPage));
+  download.href = letterPdf(id);
+  download.download = `${id}.pdf`;
+  download.setAttribute('aria-label', `Descargar ficha de ${letter.es}, PDF A4 de dos páginas`);
+  img.hidden = true;
+  img.removeAttribute('src');
+  status.textContent = 'Cargando vista…';
+  status.hidden = false;
+  const showError = () => {
+    if (ticket !== worksheetRender || !img.isConnected) return;
+    status.textContent = 'No se pudo mostrar la vista. La ficha se puede abrir en PDF.';
+  };
+  loadWorksheetViews().then(views => {
+    if (ticket !== worksheetRender || !img.isConnected) return;
+    const page = views[worksheetLetter]?.[worksheetPage];
+    if (typeof page !== 'string' || !page) return showError();
+    img.alt = `Ficha de ${letter.es}, página ${worksheetPage + 1}: ${worksheetPageDescriptions[worksheetPage]}. El documento completo está en el PDF.`;
+    img.onerror = showError;
+    img.onload = () => {
+      if (ticket !== worksheetRender || !img.isConnected) return;
+      status.hidden = true;
+      img.hidden = false;
+    };
+    img.src = `data:image/webp;base64,${page}`;
+  }).catch(showError);
+}
+const worksheetGlyph = letter => letter.ar === 'هـ' ? 'ه' : letter.ar;
 function renderWorksheets() {
   screen.innerHTML = `<div class="section-head worksheet-heading"><h2>Fichas para imprimir</h2></div>
     <a class="worksheet-pdf worksheet-practice" href="#practicar">${icon('pencil')} Practicar en la app ${icon('arrow')}</a>
-    <a class="worksheet-pdf" href="./fichas-arabe-a4.pdf" target="_blank" rel="noopener">${icon('download')} Abrir PDF completo <small>A4</small></a>
-    <details class="notebook-picker"><summary>${icon('book')}<span>Fichas por letra</span><small>28</small></summary>
-      <div class="notebook-letters" dir="rtl">${printLetters.map(({id,letter}) => `<a href="${sheetLink(id)}" target="_blank" rel="noopener" aria-label="Abrir ficha de ${letter.es}, PDF de 1 página">${arText(letter.ar)}<small lang="es" dir="ltr">${letter.es}</small></a>`).join('')}</div>
+    <a class="worksheet-pdf" href="${illustratedSheetPdf}" target="_blank" rel="noopener">${icon('download')} <span class="worksheet-title">Cuaderno ilustrado<small>63 páginas</small></span><span class="worksheet-a4">PDF A4</span></a>
+    <details class="notebook-picker"><summary>${icon('book')}<span>Fichas por letra</span><small aria-label="28 letras">28</small><span class="worksheet-summary-letter" aria-hidden="true"></span></summary>
+      <div class="notebook-letters" dir="rtl" role="group" aria-label="Elige una letra">${printLetters.map(({letter,i}) => `<button type="button" data-worksheet-letter="${i}" aria-label="Ver ficha de ${letter.es}" aria-pressed="false">${arText(worksheetGlyph(letter))}<small lang="es" dir="ltr">${letter.es}</small></button>`).join('')}</div>
     </details>
+    <section class="worksheet-preview" aria-label="Vista de la ficha por letra">
+      <header class="worksheet-preview-head"><h3 class="worksheet-selected" aria-live="polite"></h3><a class="worksheet-letter-pdf" href="${letterPdf(printLetters[worksheetLetter].id)}" download>${icon('download')}<span>Descargar PDF<small>2 páginas A4</small></span></a></header>
+      <div class="worksheet-view-picker" role="group" aria-label="Páginas de la ficha">${worksheetPageTitles.map((title,i) => `<button type="button" data-worksheet-page="${i}" aria-pressed="false"><span>${i+1}</span>${title}</button>`).join('')}</div>
+      <div class="worksheet-paper"><p class="worksheet-preview-status" role="status" hidden></p><img class="worksheet-image" width="798" height="1129" alt="" hidden></div>
+    </section>
+    <h3 class="worksheet-topics">Repaso y fichas por tema</h3>
     <ul class="worksheet-list">${workbook.map(sheet => `<li><a class="worksheet-button" href="${sheetLink(sheet.id)}" target="_blank" rel="noopener" aria-label="Abrir ficha de ${sheet.title}, PDF de 1 página"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>1 página</small></span>${icon('printer')}</a></li>`).join('')}</ul>`;
+  screen.querySelector('.notebook-picker').addEventListener('click', event => {
+    const choice = event.target.closest('[data-worksheet-letter]');
+    if (!choice) return;
+    worksheetLetter = Number(choice.dataset.worksheetLetter);
+    worksheetPage = 0;
+    const picker = event.currentTarget;
+    picker.open = false;
+    picker.querySelector('summary').focus();
+    updateWorksheetPreview();
+  });
+  screen.querySelector('.worksheet-view-picker').addEventListener('click', event => {
+    const choice = event.target.closest('[data-worksheet-page]');
+    if (!choice) return;
+    worksheetPage = Number(choice.dataset.worksheetPage);
+    updateWorksheetPreview();
+  });
+  updateWorksheetPreview();
 }
 const ruledPaper = `<svg class="nb-paper" aria-hidden="true" viewBox="0 0 184 272" preserveAspectRatio="none"><path d="${Array.from({length:38},(_,i)=>`M0 ${7+i*7}h184`).join('')}"/><path class="nb-margin" d="M181 0v272"/></svg>`;
 const stampCloud = `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M11 43Q4 44 3 35Q-1 27 6 23Q1 10 13 10Q19 0 28 7Q38 0 46 7Q55 0 63 7Q74 1 81 8Q96 4 96 17Q103 24 96 30Q103 42 89 43Q84 50 76 44Q66 51 58 44Q48 50 40 44Q30 51 22 44Q16 48 11 43Z"/></svg>`;

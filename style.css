@@ -67,10 +67,29 @@
 .notebook-picker>summary::after{content:'＋';font:700 16px/1 system-ui}
 .notebook-picker[open]>summary::after{content:'−'}
 .notebook-letters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 9px 9px}
-.notebook-letters a{display:grid;justify-items:center;align-content:center;gap:3px;padding:3px 1px;min-height:61px;border:1px solid #cbd8ed;border-radius:9px;background:#fff;font-weight:800;min-width:0}
+.notebook-letters button{display:grid;justify-items:center;align-content:center;gap:3px;padding:3px 1px;min-height:61px;border:1px solid #cbd8ed;border-radius:9px;background:#fff;font-weight:800;min-width:0}
 .notebook-letters .ar{font-size:23px;line-height:1.25}
 .notebook-letters small{font-size:.68rem;line-height:1.2}
 @media(min-width:580px){.notebook-letters{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.worksheet-pdf .worksheet-title small{color:#fffbea;border:0;padding:0;font-size:.76rem;font-weight:650}
+.worksheet-a4{flex:none;border:1px solid currentColor;border-radius:5px;padding:4px 6px;font-size:.68rem}
+.worksheet-summary-letter .ar{font-size:1.24rem;line-height:1}
+.notebook-letters button{cursor:pointer;color:inherit;font:inherit}
+.notebook-letters button[aria-pressed=true],.worksheet-view-picker button[aria-pressed=true]{background:#deebff;border-color:#526eaa;color:#1c3369}
+.worksheet-preview{border:1px solid #cdd9ed;border-radius:15px;padding:10px;background:#f4f7fc;box-shadow:0 3px 0 #dfe5ee;color:#1c3369}
+.worksheet-preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.worksheet-selected{display:flex;align-items:center;gap:8px;margin:0;font-size:1.12rem;min-width:0}
+.worksheet-selected .ar{font-size:2rem;line-height:1.28;display:grid;place-items:center;min-width:42px}
+.worksheet-letter-pdf{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #c5d4ed;border-radius:9px;padding:5px 8px;background:white;color:#1c3369;font-size:.81rem;font-weight:800;line-height:1.22}
+.worksheet-letter-pdf .ico{width:17px;height:17px;flex:none}.worksheet-letter-pdf small{display:block;color:#405a82;font-size:.67rem;font-weight:700}
+.worksheet-view-picker{display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-bottom:9px}
+.worksheet-view-picker button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;padding:4px 6px;background:white;border:1px solid #cbd8ed;border-radius:8px;color:#314b7b;font-size:.75rem;font-weight:800;cursor:pointer;line-height:1.16}
+.worksheet-view-picker button span{font-size:.68rem;border:1px solid currentColor;display:grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%}
+.worksheet-view-picker button:focus-visible,.notebook-letters button:focus-visible,.worksheet-letter-pdf:focus-visible{outline:3px solid #516e9e;outline-offset:2px}
+.worksheet-paper{max-width:650px;margin-inline:auto}.worksheet-image{width:100%;height:auto;border:1px solid #cdd9ed;border-radius:7px;background:white}
+.worksheet-image:not([hidden]){display:block}.worksheet-preview-status{padding:12px;margin:0;color:#405a82;font-size:.85rem}
+.worksheet-topics{margin:20px 0 11px;font-size:1.04rem}
+
 
 @page{size:A4 portrait;margin:11mm 13mm}
 @media print{
