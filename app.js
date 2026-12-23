@@ -9,7 +9,7 @@ const letters = [
   ['ظ','Ẓa','ظَاء'], ['ع','Ain','عَيْن'], ['غ','Gain','غَيْن'], ['ف','Fa','فَاء'],
   ['ق','Qaf','قَاف'], ['ك','Kaf','كَاف'], ['ل','Lam','ل'], ['م','Mim','مِيم'],
   ['ن','Nun','نُون'], ['هـ','Ha','هَاء'], ['و','Waw','وَاو'], ['ي','Ya','يَاء'],
-];
+].map(([ar, es, say]) => ({ar, es, say}));
 
 const categories = {
   numeros: {label:'Números', icon:'numbers', items:[
