@@ -35,9 +35,9 @@ const categories = {
   animales: {label:'Animales', icon:'paw', items:[
     ['قِطّ','Gato','cat'], ['كَلْب','Perro','dog'], ['أَسَد','León','lion'],
     ['فِيل','Elefante','elephant'], ['أَرْنَب','Conejo','rabbit'], ['سَمَكَة','Pez','fish'],
-    ['حِصَان','Caballo','🐴'], ['بَقَرَة','Vaca','🐮'], ['قِرْد','Mono','🐵'],
-    ['خَرُوف','Oveja','🐑'], ['بَطَّة','Pato','🦆'], ['سُلَحْفَاة','Tortuga','🐢'],
-    ['عُصْفُور','Pájaro','🐦'], ['دَجَاجَة','Gallina','🐔'],
+    ['حِصَان','Caballo','horse'], ['بَقَرَة','Vaca','cow'], ['قِرْد','Mono','monkey'],
+    ['خَرُوف','Oveja','sheep'], ['بَطَّة','Pato','duck'], ['سُلَحْفَاة','Tortuga','turtle'],
+    ['عُصْفُور','Pájaro','bird'], ['دَجَاجَة','Gallina','hen'],
   ]},
   familia: {label:'Familia', icon:'house', items:[
     ['أُمّ','Madre','person'], ['أَب','Padre','person'], ['أُخْت','Hermana','person'],
@@ -69,14 +69,26 @@ let speechId = 0;
 let audioTimer;
 let currentSpeech;
 let game;
-const icon = id => `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>`;
+// Portable line drawings for the new animal cards; no emoji font is required.
+const animalIcons = {
+  horse:'<path d="M6 20c.5-2.5 2-4.5 3-6l-3 1-3-2 5-5 2-5 2 2 3-2 1 3c3 2 4 5 4 9v5H6Z"/><path d="M12 9h.01m3-3c1 3 1 6 4 9"/>',
+  cow:'<path d="M7 8C3 8 2 6 2 4c3 0 4 1 5 3m10 1c4 0 5-2 5-4-3 0-4 1-5 3M7 10 3 9c-1 3 2 4 4 4m10-3 4-1c1 3-2 4-4 4m-10 3v-5a5 5 0 0 1 10 0v5"/><rect x="6" y="15" width="12" height="5" rx="2.5"/><path d="M9 12h.01m6 0h.01m-5 5.5h.01m4 0h.01"/>',
+  monkey:'<path d="M5.5 13a3 3 0 1 1 0-5m13 5a3 3 0 1 0 0-5"/><path d="M12 4c4 0 7 3 7 8.5a7 7 0 0 1-14 0C5 7 8 4 12 4Z"/><path d="M8 14c0-1 1-1.5 2-1.5h4c1 0 2 .5 2 1.5 0 1.5-1.5 3-4 3S8 15.5 8 14Zm1.5-4h.01m5 0h.01"/>',
+  sheep:'<path d="M4 15c-2-1-2-4 0-5-.5-2 2-4 4-3 1-2 4-2 5 0 2.5-1 5 .5 5 3 2 1 2 4 0 5-1 2-3 2-4 1-2 2-4 2-6 0-2 1-3 .5-4-1Zm2 2v3m9-3v3"/><path d="M17 10c1-3 5-2 5 1v2c0 2-3 3-4 1m2-3h.01"/>',
+  duck:'<path d="M3 12c.5 5 4.5 7 9 7 5 0 8-2 8-6 0-2-1-3-3-3l4-.5 1-2-4-.5a3 3 0 0 0-6 1.5V12c-2 1-6 1-9 0Z"/><path d="M8 15c2 2 5 2 7 0M16 7.5h.01"/>',
+  turtle:'<path d="M4 15a7 7 0 0 1 14 0H4Zm14 0c0-2.5 2-4 3-3 .8 1.5.1 3-1.5 3H18ZM4 14l-2-1m5 2-1 3m9-3 1 3M8 15l1-3h4l1 3m-3-7v4"/>',
+  bird:'<path d="M4 11c1 5 4 7 8 7s7-3 7-7l3-2-3-1a3 3 0 0 0-6 1v2l-9-3v3Z"/><path d="M7 11c1 3 2 4 5 4m4-6h.01m-6 9-1 2m4-2 1 2"/>',
+  hen:'<path d="M3 10c0 5 3 8 8 8 4 0 7-2.5 7-7l4-2-4-1a3 3 0 0 0-6 1v3C8 14 6 12 3 10Z"/><path d="M13 6c-1-2 1-3 2-1 0-2 3-2 3 0l-1 2m-7 11-1 3m4-3 1 3m-7-8c1 2 3 3 5 2m3-6h.01"/>',
+};
+const icon = id => animalIcons[id]
+  ? `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${animalIcons[id]}</svg>`
+  : `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>`;
 const arText = (text, klass='') => `<span class="ar ${klass}" lang="ar" dir="rtl">${text}</span>`;
 const colorSwatch = color => `<span class="visual color" aria-hidden="true" style="--swatch:${color}"></span>`;
 const wordVisual = word => {
   if (word.key === 'colores') return colorSwatch(word.visual);
   if (word.number) return `<bdi class="visual number" dir="ltr" aria-hidden="true">${word.number}</bdi>`;
-  const picture = /^[a-z]+$/.test(word.visual) ? icon(word.visual) : `<span class="animal-picture">${word.visual}</span>`;
-  return `<span class="visual" aria-hidden="true">${picture}</span>`;
+  return `<span class="visual" aria-hidden="true">${icon(word.visual)}</span>`;
 };
 const shuffle = array => {
   const shuffled = [...array];

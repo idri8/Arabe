@@ -12,7 +12,6 @@
 .word-grid .number{font-variant-numeric:tabular-nums}
 .word-grid .word-tile>.ar{max-width:100%;white-space:normal}
 .word-grid.numeros .word-tile>.ar{font-size:clamp(1.1rem,5.5vw,1.6rem)}
-.animal-picture{font-size:1.22rem;line-height:1}
 .visual-prompt{place-items:center;min-height:83px}
 .quiz-number{font-size:2.65rem;font-weight:900;line-height:1.15}
 .quiz-color{width:57px;height:52px;border:1px solid #173d3e45;border-radius:14px;background:var(--swatch)}
