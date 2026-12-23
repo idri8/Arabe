@@ -583,66 +583,166 @@ screen.addEventListener('change',event => {
   renderPractice('#practice-topic');
 });
 
-// Worksheets share the on-screen alphabet and vocabulary so their models stay in sync.
+// Vocabulary and drawings for the one-page letter worksheets, in alphabet order.
+// A fourth field marks nouns that take هٰذِهِ instead of هٰذَا.
+const notebookLetters = [
+  ['أَسَد','أَرْنَب','أُذُن','lion'], ['بَطَّة','بَاب','بَحْر','duck',1],
+  ['تُفَّاحَة','تَاج','تَمْر','apple',1], ['ثَعْلَب','ثَوْب','ثَلْج','fox'],
+  ['جَمَل','جَبَل','جَزَر','camel'], ['حِصَان','حُوت','حَلِيب','horse'],
+  ['خَرُوف','خُبْز','خِيَار','sheep'], ['دَجَاجَة','دُبّ','دَفْتَر','hen',1],
+  ['ذُرَة','ذِئْب','ذَهَب','corn',1], ['رُمَّان','رِيشَة','رَمْل','pomegranate'],
+  ['زَرَافَة','زَهْرَة','زَيْت','giraffe',1], ['سَمَكَة','سَاعَة','سَحَاب','fish',1],
+  ['شَمْس','شَجَرَة','شُبَّاك','sun',1], ['صَقْر','صُنْدُوق','صَحْن','falcon'],
+  ['ضِفْدَع','ضِرْس','ضَوْء','frog'], ['طَائِرَة','طَبْل','طَاوُوس','plane',1],
+  ['ظَرْف','ظَهْر','ظِلّ','envelope'], ['عُصْفُور','عِنَب','عَسَل','bird'],
+  ['غَيْمَة','غَزَال','غُرَاب','cloud',1], ['فَرَاشَة','فِيل','فَاكِهَة','butterfly',1],
+  ['قِطّ','قَلَم','قَمَر','cat'], ['كَلْب','كِتَاب','كُرَة','dog'],
+  ['لَيْمُونَة','لَوْن','لَوْح','lemon',1], ['مِفْتَاح','مَوْز','مَاء','key'],
+  ['نَحْلَة','نَجْمَة','نَخْلَة','bee',1], ['هِلَال','هَرَم','هُدْهُد','crescent'],
+  ['وَرْدَة','وَرَقَة','وَلَد','rose',1], ['يَد','يَمَامَة','يَاقُوت','hand',1],
+];
+const notebookDoodles = {
+  apple:'<path d="M12 8c-3-3-9-2-9 4 0 5 3 9 6 9l3-1 3 1c3 0 6-4 6-9 0-6-6-7-9-4Zm0 0c0-3-1-5-3-6m3 4c2-3 4-4 7-4-1 3-4 5-7 4Z"/><path d="M7 11c-1 1-1 2-1 3m9-2h.01m-6 0h.01m1 3q2 3 4 0"/>',
+  corn:'<path d="M8 14C7 11 7 3 12 2c5 1 6 8 4 12m-4 8c-6-2-8-7-8-12 4 1 8 4 8 12Zm0 0c6-2 8-7 8-12-4 1-8 4-8 12ZM9 6h6m-7 3h8m-7 3h6m-3-9v12"/>',
+  pomegranate:'<path d="M9 8 8 3l4 2 4-2-1 5c5 1 7 5 5 9-2 5-14 6-16 0-2-4 1-8 5-9Z"/><path d="M8 12q-2 1-2 4m4-3h.01m5 0h.01m-5 3q2 3 4 0"/>',
+  sun:'<circle cx="12" cy="12" r="5.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M10 11h.01m4 0h.01m-4 3q2 2 4 0"/>',
+  falcon:'<path d="M3 18q4-4 3-9C6 5 10 3 15 4l5 2 2 4-3-1-3 2q-3 6 2 9H6l-3-2Zm7-3q1 3 4 5m-2-12h.01m-2-2 3 .2m4 1 2 2"/>',
+  frog:'<path d="M5 9c-6-4 1-10 5-5h4c4-5 11 1 5 5 6 6 2 11-7 11S-1 15 5 9Zm0 9-3 3h5m12-3 3 3h-5m-9-8q4 4 8 0M7 7h.01m10 0h.01"/>',
+  plane:'<path d="m2 16 6-2.5 2.5-2-3-6 2-1 5 4c3-3 6-5 7-3s-2 6-6 9l.5 6-2 1-3-4-6 2-3-3Z"/><path d="m16 9 .9-.8m-4 1.8 .8-.8M2 10l3-2m1 14 4-1"/>',
+  envelope:'<path d="M3 5q9-1 18 0v14q-10 1-18 0V5Zm0 1 9 8 9-8M3 18l6-6m12 6-6-6"/>',
+  cloud:'<path d="M5 16c-5 0-5-8 1-8 0-5 8-6 10 0 6-2 9 8 3 8ZM8 19l-1 3m5-3-1 3m5-3-1 3"/><path d="M9 11h.01m5 0h.01m-4 2q2 2 4 0"/>',
+  lemon:'<path d="M3 15c-1-4 5-10 10-10l3-1 1 2c5 4-1 12-7 14l-3 1-1-2-3-1v-3Zm12-10q0-4 6-4 0 4-5 5M6 14h.01m-.4 2h.01m3.4-5h.01"/>',
+  key:'<path d="M14 13a5.6 5.6 0 1 0-3-3l-8 8v3h4v-2h3v-3l4-3Z"/><circle cx="16" cy="7" r="1.5"/>',
+  bee:'<ellipse cx="15" cy="14" rx="6.5" ry="4.5"/><circle cx="6" cy="12" r="4"/><path d="M10 10C6 2 12 0 14 9 15 1 21 3 17 10m-12-2L3 4m4 4 2-4M5 12h.01m1 2 1-1m6-2 1 7m2-8 2 7m3-3 2 1"/>',
+  crescent:'<path d="M17 3c-8 2-10 13-1 16 2 1 4 0 6-1-6 6-16 5-19-3C0 8 8 0 17 3Zm2 3v6m-3-3h6M4 2v4M2 4h4"/>',
+  rose:'<path d="M6 5c3-4 13-4 13 3 0 4-3 6-7 6S5 9 6 5Zm0 1c3 1 5 3 6 8m7-8c-3 2-5 4-7 8m-3-8q3-3 6 0m-3 8v8m0-4C9 14 5 14 4 16c3 3 5 4 8 3m0 1c1-4 5-5 7-4-1 4-4 5-7 5"/>',
+  hand:'<path d="M7 22v-4l-4-5c-1-2 1-3 2-2l3 2V6q0-2 2-2t2 2v5-8q0-2 2-2t2 2v8-6q0-2 2-2t2 2v8-4q0-2 2-2v8l-3 4v3H7Z"/>',
+  sparkle:'<path d="m8 2 1.5 4.5L14 8 9.5 9.5 8 14 6.5 9.5 2 8l4.5-1.5L8 2Zm10 11 1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Zm2-10v4m-2-2h4"/>',
+};
+const doodle = id => notebookDoodles[id] ? `<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">${notebookDoodles[id]}</svg>` : icon(id);
 const sheetWord = (category, name) => categories[category].items.find(item => item.es === name);
+const printLetters = letters.map((letter,i) => ({id:`letra-${i+1}`, title:letter.es, letter, i}));
 const workbook = [
-  {id:'letras', title:'Letras', icon:'book', pages:1},
-  {id:'numeros', title:'Números del 1 al 10', icon:'numbers', pages:1},
-  {id:'animales', title:'Animales', icon:'paw', pages:1, words:['Gato','Perro','Conejo','Vaca','Pato','Tortuga']},
-  {id:'familia', title:'Familia', icon:'house', pages:1, words:['Madre','Padre','Hermana','Hermano','Abuela','Abuelo']},
-  {id:'colores', title:'Colores', icon:'palette', pages:1, words:['Rojo','Azul','Verde','Amarillo','Blanco','Negro']},
-  {id:'prueba', title:'Mini examen', icon:'star', pages:1},
-  {id:'soluciones', title:'Soluciones', icon:'check', pages:1},
+  {id:'letras', title:'Letras', ar:'حُرُوفُ الْهِجَاءِ', icon:'book'},
+  {id:'numeros', title:'Números del 1 al 10', ar:'الْأَعْدَادُ', icon:'numbers'},
+  {id:'animales', title:'Animales', ar:'الْحَيَوَانَاتُ', icon:'paw', words:['Gato','Perro','Conejo','Vaca','Pato','Tortuga']},
+  {id:'familia', title:'Familia', ar:'الْعَائِلَةُ', icon:'house', words:['Madre','Padre','Hermana','Hermano','Abuela','Abuelo']},
+  {id:'colores', title:'Colores', ar:'الْأَلْوَانُ', icon:'palette', words:['Rojo','Azul','Verde','Amarillo','Blanco','Negro']},
+  {id:'prueba', title:'Mini examen', ar:'اخْتِبَارٌ صَغِيرٌ', icon:'star'},
+  {id:'soluciones', title:'Soluciones', ar:'إِجَابَاتُ الِاخْتِبَارِ', icon:'check'},
 ];
 const printArea = document.getElementById('print-area');
 function renderWorksheets() {
   screen.innerHTML = `<div class="section-head worksheet-heading"><h2>Fichas para imprimir</h2></div>
     <a class="worksheet-pdf worksheet-practice" href="#practicar">${icon('pencil')} Practicar en la app ${icon('arrow')}</a>
     <a class="worksheet-pdf" href="./fichas-arabe-a4.pdf" target="_blank" rel="noopener">${icon('download')} Abrir PDF completo <small>A4</small></a>
-    <ul class="worksheet-list">${workbook.map(sheet => `<li><button type="button" class="worksheet-button" data-sheet="${sheet.id}" aria-label="Imprimir: ${sheet.title}, ${sheet.pages} ${sheet.pages === 1 ? 'página' : 'páginas'}"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>${sheet.pages === 1 ? '1 página' : `${sheet.pages} páginas`}</small></span>${icon('printer')}</button></li>`).join('')}</ul>`;
+    <details class="notebook-picker"><summary>${icon('book')}<span>Fichas por letra</span><small>28</small></summary>
+      <div class="notebook-letters" dir="rtl">${printLetters.map(({id,letter}) => `<button type="button" data-sheet="${id}" aria-label="Imprimir: ${letter.es}, 1 página">${arText(letter.ar)}<small lang="es" dir="ltr">${letter.es}</small></button>`).join('')}</div>
+    </details>
+    <ul class="worksheet-list">${workbook.map(sheet => `<li><button type="button" class="worksheet-button" data-sheet="${sheet.id}" aria-label="Imprimir: ${sheet.title}, 1 página"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>1 página</small></span>${icon('printer')}</button></li>`).join('')}</ul>`;
 }
-function printPage(kind, section, title, content, folio = '') {
-  return `<article class="print-page ${kind}"><header class="print-head"><div class="print-kicker">Mi primer árabe <span>·</span> ${section}</div><h1>${title}</h1><div class="print-meta"><span>Nombre <i></i></span><span>Fecha <i></i></span></div></header>${content}<footer class="print-foot"><span>Mi primer árabe</span><span>${folio}</span></footer></article>`;
+const ruledPaper = `<svg class="nb-paper" aria-hidden="true" viewBox="0 0 184 272" preserveAspectRatio="none"><path d="${Array.from({length:38},(_,i)=>`M0 ${7+i*7}h184`).join('')}"/><path class="nb-margin" d="M181 0v272"/></svg>`;
+const stampCloud = `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M11 43Q4 44 3 35Q-1 27 6 23Q1 10 13 10Q19 0 28 7Q38 0 46 7Q55 0 63 7Q74 1 81 8Q96 4 96 17Q103 24 96 30Q103 42 89 43Q84 50 76 44Q66 51 58 44Q48 50 40 44Q30 51 22 44Q16 48 11 43Z"/></svg>`;
+const nbNum = n => `<bdi class="nb-num" dir="ltr">${n}</bdi>`;
+const nbLine = '<span class="nb-line" aria-hidden="true"></span>';
+const nbGuide = '<span class="nb-guide" aria-hidden="true"></span>';
+function printPage(kind, title, subtitle, content, folio, picture='pencil') {
+  return `<article class="print-page ${kind}" lang="ar" dir="rtl">${ruledPaper}
+    <header class="nb-head"><div class="nb-sticker">${doodle(picture)}${doodle('sparkle')}</div><div class="nb-title">${stampCloud}<h1>${title}</h1></div><div class="nb-sticker nb-sticker-left">${doodle('pencil')}${doodle('star')}</div></header>
+    <div class="nb-sub"><span>${subtitle}</span><div><label>الِاسْمُ ${nbLine}</label><label>التَّارِيخُ ${nbLine}</label></div></div>
+    <div class="nb-content">${content}</div>
+    <footer class="nb-foot"><span>${doodle('star')} دَفْتَرِي الْعَرَبِيُّ</span>${nbNum(folio)}</footer></article>`;
 }
-function practiceRow(item, visual = '') {
-  return `<div class="practice-row"><span class="print-label">${visual}${item.es}</span><div class="writing" dir="rtl"><div class="writing-cell model">${arText(item.ar)}</div><div class="writing-cell trace">${arText(item.ar)}</div><div class="writing-cell"></div><div class="writing-cell"></div></div></div>`;
+function nbBlock(num, title, prompt, body, cls='') {
+  return `<section class="nb-block ${cls}"><h2>${nbNum(num)} ${title}</h2>${prompt ? `<p>${prompt}</p>` : ''}${body}</section>`;
 }
-const practiceKey = '<div class="practice-key"><span></span><div dir="rtl"><span>Modelo</span><span>Repasa</span><span>Copia</span><span>Copia</span></div></div>';
-const examLetters = [{target:0, choices:[0,9,7]}, {target:18, choices:[17,18,20]}];
+const nbGrid = (...blocks) => `<div class="nb-grid">${blocks.join('')}</div>`;
+const nbAnswer = options => `<div class="nb-options">${options.map(ar => `<span>${ar}</span>`).join('')}</div>`;
+const nbPictureWord = ([word,visual]) => `<span class="nb-picture-word">${doodle(visual)} ${word}</span>`;
+const stripMarks = str => str.normalize('NFC').replace(/\p{M}/gu,'');
+const partial = str => str.replace(/^\p{L}\p{M}*/u,'');
+const nbLettersSplit = str => [...stripMarks(str)];
+// Use a repeatable reordering, not one which can spell the answer as printed.
+const nbScramble = str => { const chars = nbLettersSplit(str); return chars.slice(1).concat(chars[0]); };
+function nbMatch(pairs) {
+  // Rotate the words so no photo sits directly beside its own answer.
+  const indexes = pairs.map((_,i)=>(i+1)%pairs.length);
+  return `<div class="nb-match">${pairs.map(([,picture],i) => `<div><span>${doodle(picture)}</span><b></b><b></b><span>${pairs[indexes[i]][0]}</span></div>`).join('')}</div>`;
+}
+function letterSheet(sheet) {
+  const {i,letter} = sheet;
+  const [hero, second, third, drawing, feminine] = notebookLetters[i];
+  const name = letter.say === 'ل' ? 'لَام' : letter.say;
+  const decoys = [['قَلَم','pencil'],['كِتَاب','book'],['سَمَكَة','fish'],['قِطّ','cat'],['شَمْس','sun']]
+    .filter(([word]) => stripMarks(word)[0] !== stripMarks(hero)[0]);
+  const others = Array.from({length:3},(_,k)=>decoys[(i+k)%decoys.length]);
+  const positions = [[0,3,1,4,5,2],[4,0,3,1,2,5],[0,1,3,5,4,2],[3,4,1,0,5,2]];
+  const choose = positions[i%positions.length].map(k=>[hero,second,third,...others.map(([word])=>word)][k]);
+  const near = [9,2,3,1,5,6,7,8,7,10,9,12,11,14,13,16,15,18,17,20,19,20,24,25,1,23,9,2][i];
+  const target = letter.ar;
+  const bank = [letters[near].ar,target,letters[(i+8)%letters.length].ar];
+  if (i % 3 === 0) bank.push(bank.shift());
+  if (i % 3 === 1) bank.unshift(bank.pop());
+  const model = `<div class="nb-model"><div><small>الْحَرْفُ</small><strong>${target}</strong></div><div><small>اسْمُ الْحَرْفِ</small><strong>${name}</strong></div><div><small>كَلِمَةٌ تَبْدَأُ بِهِ</small><strong>${nbPictureWord([hero,drawing])}</strong></div></div>`;
+  return printPage('nb-letter',`حَرْفُ <bdi>${target}</bdi>`, 'تَدْرِيبَاتٌ عَلَى الْحَرْفِ', model +
+    nbGrid(
+      nbBlock(1,'صِلْ','صِلْ كُلَّ صُورَةٍ بِكَلِمَتِهَا.',nbMatch([[hero,drawing],...others.slice(0,2)])),
+      nbBlock(2,'ضَعْ دَائِرَةً',`حَوِّطِ الْكَلِمَاتِ الَّتِي تَبْدَأُ بِحَرْفِ «${target}».`, `<div class="nb-circle">${choose.map(word=>`<span>${word}</span>`).join('')}</div>`)) +
+    nbGrid(
+      nbBlock(3,'أَكْمِلْ','اكْتُبِ الْحَرْفَ النَّاقِصَ فِي أَوَّلِ الْكَلِمَةِ.',`<div class="nb-fill">${[hero,second,third].map(word=>`<div>${nbLine}<span>${partial(word)}</span></div>`).join('')}</div>`),
+      nbBlock(4,'رَتِّبْ','رَتِّبِ الْحُرُوفَ لِتَكْتُبَ اسْمَ الصُّورَةِ.',`<div class="nb-order">${doodle(drawing)}${nbAnswer(nbScramble(hero))}</div>${nbGuide}`)) +
+    nbGrid(
+      nbBlock(5,'اكْتُبْ','تَتَبَّعِ الْحَرْفَ وَاكْتُبْهُ مَرَّتَيْنِ، ثُمَّ اكْتُبِ الْكَلِمَةَ.',`<div class="nb-trace-letter"><span>${target}</span><span class="nb-trace">${target}</span>${nbGuide}${nbGuide}</div><div class="nb-copy-word"><span class="nb-trace">${hero}</span>${nbGuide}</div>`),
+      nbBlock(6,'اقْرَأْ وَتَتَبَّعْ','اقْرَأِ الْجُمْلَةَ وَمُرَّ بِقَلَمِكَ فَوْقَهَا.',`<div class="nb-trace nb-trace-sentence">${feminine?'هٰذِهِ':'هٰذَا'} ${hero}.</div>${nbGuide}`)) +
+    nbBlock(7,'اخْتِبَارٌ صَغِيرٌ','حَوِّطْ أَوَّلَ حَرْفٍ فِي اسْمِ الصُّورَةِ.', `<div class="nb-mini">${doodle(drawing)}${nbAnswer(bank)}<span>اكْتُبِ الْحَرْفَ: ${nbLine}</span></div>`), i+2,drawing);
+}
+const practiceKey = `<div class="nb-practice-key"><span></span><div><span>نَمُوذَجٌ</span><span>تَتَبَّعْ</span><span>اكْتُبْ</span><span>اكْتُبْ</span></div></div>`;
+function nbPractice(item, cue='') {
+  return `<div class="nb-practice"><span>${cue}</span><div><span>${item.ar}</span><span class="nb-trace">${item.ar}</span>${nbGuide}${nbGuide}</div></div>`;
+}
+function nbAlphabet() {
+  return printPage('nb-alphabet',workbook[0].ar,'تَدْرِيبٌ عَلَى الْكِتَابَةِ',nbBlock(1,'تَتَبَّعْ ثُمَّ اكْتُبْ','ابْدَأْ مِنَ الْعَمُودِ الْأَيْمَنِ. تَتَبَّعْ كُلَّ حَرْفٍ، ثُمَّ اكْتُبْهُ مَرَّتَيْنِ.',nbGrid(...[letters.slice(0,14),letters.slice(14)].map((group,i) => `<div>${practiceKey}${group.map((item,j)=>nbPractice(item,nbNum(i*14+j+1))).join('')}</div>`))),1,'book');
+}
 const examNumbers = [2,8].map(i => categories.numeros.items[i]);
-const examWords = [['animales','Perro'],['familia','Hermana'],['colores','Verde']].map(([category,name]) => sheetWord(category, name));
-function examSheet() {
-  const tasks = [
-    `Rodea la letra que corresponde y cópiala.<div class="exam-items">${examLetters.map(({target,choices}) => `<div class="exam-line"><b>${letters[target].es}</b><div class="exam-choices" dir="rtl">${choices.map(i => arText(letters[i].ar)).join('')}</div><span class="exam-blank"></span></div>`).join('')}</div>`,
-    `Lee la palabra en árabe y escribe la cifra (1–10).<div class="exam-items">${examNumbers.map(item => `<div class="exam-line pair">${arText(item.ar)}<span class="exam-blank"></span></div>`).join('')}</div>`,
-    `Escribe en español qué significa cada palabra.<div class="exam-items">${examWords.map(item => `<div class="exam-line pair">${arText(item.ar)}<span class="exam-blank"></span></div>`).join('')}</div>`,
-  ];
-  return printPage('exam-page', 'Prueba', 'Mini examen', `<p class="print-directions">Haz la prueba sin mirar las fichas.</p><ol class="exam-list">${tasks.map(task => `<li>${task}</li>`).join('')}</ol><div class="exam-score">Puntos <span></span> / 7</div>`);
+const examLetters = [0,18].map((target,i) => ({target,choices:i ? [17,18,20] : [7,9,0]}));
+const nbExamChoices = [
+  {picture:'dog', options:['قِطّ','كَلْب','أَرْنَب'], answer:'كَلْب'},
+  {picture:'duck', options:['بَطَّة','بَقَرَة','سُلَحْفَاة'], answer:'بَطَّة'},
+];
+const nbExamFamily = [
+  {prompt:'أُمُّ أُمِّي',options:['أُخْتِي','جَدَّتِي','أُمِّي'],answer:'جَدَّتِي'},
+  {prompt:'أَبُو أَبِي',options:['جَدِّي','أَخِي','أَبِي'],answer:'جَدِّي'},
+];
+function nbExam(sheet, solutions=false) {
+  const tested = (options,answer) => nbAnswer(solutions?[answer]:options);
+  const testRows = (items, cue, answers) => `<div class="nb-test-rows">${items.map((item,i) => `<div>${nbNum(i+1)}<span>${cue(item)}</span>${answers(item)}</div>`).join('')}</div>`;
+  const content = nbBlock(1,'الْحُرُوفُ', solutions ? '' : 'حَوِّطِ الْحَرْفَ الصَّحِيحَ.',testRows(examLetters, x=>letters[x.target].say, x=>tested(x.choices.map(i=>letters[i].ar),letters[x.target].ar))) +
+    nbBlock(2,'الْأَعْدَادُ',solutions?'':'اقْرَأْ ثُمَّ اكْتُبِ الرَّقْمَ.',testRows(examNumbers,x=>x.ar,x=>solutions?nbAnswer([nbNum(x.number)]):nbGuide)) +
+    nbBlock(3,'الْحَيَوَانَاتُ',solutions?'':'حَوِّطِ اسْمَ الصُّورَةِ.',testRows(nbExamChoices,x=>doodle(x.picture),x=>tested(x.options,x.answer))) +
+    nbBlock(4,'الْعَائِلَةُ',solutions?'':'حَوِّطِ الْكَلِمَةَ الصَّحِيحَةَ.',testRows(nbExamFamily,x=>x.prompt,x=>tested(x.options,x.answer))) +
+    `<div class="nb-score">${solutions ? 'لِكُلِّ إِجَابَةٍ صَحِيحَةٍ نُقْطَةٌ. الْمَجْمُوعُ' : `النَّتِيجَةُ: ${nbLine} مِنْ`} ${nbNum(8)}</div>`;
+  return printPage('nb-test',sheet.ar,solutions?'لِلتَّصْحِيحِ':'حَاوِلْ أَنْ تُجِيبَ بِمُفْرَدِكَ',content,solutions?35:34,sheet.icon);
 }
-function solutionSheet() {
-  const lists = [
-    ['Letras', examLetters.map(({target}) => [letters[target].es, arText(letters[target].ar)])],
-    ['Números', examNumbers.map(item => [arText(item.ar), item.number])],
-    ['Palabras', examWords.map(item => [arText(item.ar), item.es])],
-  ];
-  return printPage('solution-page', 'Corrección', 'Soluciones del mini examen', `<p class="print-directions">Un punto por respuesta correcta. En el ejercicio 1, la letra debe estar rodeada y copiada.</p><ol class="exam-list">${lists.map(([title,lines]) => `<li>${title}<div class="exam-items">${lines.map(([left,right]) => `<div class="exam-line pair"><span>${left}</span><b>${right}</b></div>`).join('')}</div></li>`).join('')}</ol><div class="exam-score">Total: 7 puntos</div>`);
+function nbTopic(sheet, index) {
+  const {id,ar,icon:picture} = sheet;
+  const isNum = id==='numeros', isColor = id==='colores', isFamily = id==='familia';
+  const items = isNum ? categories.numeros.items.slice(0,10) : sheet.words.map(name=>sheetWord(id,name));
+  const cue = (item,i) => isNum ? nbNum(item.number) : isFamily ? nbNum(i+1) : isColor ? `<span class="nb-color" aria-hidden="true"></span>` : doodle(item.visual);
+  const first = nbBlock(1,isColor?'اكْتُبْ وَلَوِّنْ':'تَتَبَّعْ ثُمَّ اكْتُبْ',isColor?'تَتَبَّعِ الْكَلِمَةَ وَاكْتُبْهَا. لَوِّنِ الدَّائِرَةَ بِاللَّوْنِ الْمَطْلُوبِ.':'تَتَبَّعِ الْكَلِمَةَ، ثُمَّ اكْتُبْهَا مَرَّتَيْنِ.',`${practiceKey}${items.map((item,i)=>nbPractice(item,cue(item,i))).join('')}`);
+  const extra = isNum ? nbBlock(2,'اقْرَأْ وَاكْتُبْ','اكْتُبِ الرَّقْمَ الَّذِي تُشِيرُ إِلَيْهِ كُلُّ كَلِمَةٍ.', `<div class="nb-extra">${[items[6],items[2],items[9]].map(x=>`<div>${x.ar}${nbGuide}</div>`).join('')}</div>`) :
+    isColor ? nbBlock(2,'لَوِّنْ','لَوِّنْ كُلَّ شَكْلٍ بِاللَّوْنِ الْمَكْتُوبِ تَحْتَهُ.',`<div class="nb-extra nb-color-activity">${[['star',items[3]],['apple',items[0]],['fish',items[1]]].map(([visual,x])=>`<div>${doodle(visual)}${x.ar}</div>`).join('')}</div>`) :
+    isFamily ? nbBlock(2,'حَوِّطِ الْكَلِمَةَ الصَّحِيحَةَ','اقْرَأْ كُلَّ عِبَارَةٍ وَاخْتَرِ الْجَوَابَ.',`<div class="nb-extra">${[['أُمُّ أَبِي','جَدَّتِي','أُخْتِي'],['أَبُو أُمِّي','أَخِي','جَدِّي']].map(([clue,...options])=>`<div>${clue}${nbAnswer(options)}</div>`).join('')}</div>`) :
+    nbBlock(2,'صِلْ','صِلْ كُلَّ حَيَوَانٍ بِاسْمِهِ.',nbMatch([items[3],items[4],items[5]].map(x=>[x.ar,x.visual])));
+  return printPage(`nb-topic nb-topic-${id}`,ar,isNum?`مِنْ ${nbNum(1)} إِلَى ${nbNum(10)}`:'تَدْرِيبٌ عَلَى الْكَلِمَاتِ',first+extra,index+29,picture);
 }
 function getSheetPages(id) {
-  const sheet = workbook.find(item => item.id === id);
-  if (!sheet) return '';
-  if (id === 'letras') {
-    const columns = [letters.slice(0,14), letters.slice(14)].map(group => `<div class="alphabet-column" dir="ltr">${practiceKey}${group.map(item => practiceRow(item)).join('')}</div>`).join('');
-    return printPage('letters-page', 'Escritura', 'El alfabeto', `<p class="print-directions">Empieza por la columna de la derecha. Repasa cada letra gris y escríbela dos veces.</p><div class="alphabet-columns" dir="rtl">${columns}</div>`);
-  }
-  if (id === 'numeros') return printPage('numbers-page', 'Escritura', sheet.title, `<p class="print-directions">Empieza por la derecha. Repasa la palabra en árabe y escríbela dos veces.</p>${practiceKey}${categories.numeros.items.slice(0,10).map(item => practiceRow({...item, es:item.number})).join('')}`);
-  if (id === 'prueba') return examSheet();
-  if (id === 'soluciones') return solutionSheet();
-  const rows = sheet.words.map(name => {
-    const word = sheetWord(id, name);
-    const visual = id === 'animales' ? icon(word.visual) : id === 'colores' ? '<i class="color-circle" aria-hidden="true"></i>' : '';
-    return practiceRow(word, visual);
-  }).join('');
-  return printPage('words-page', 'Vocabulario', sheet.title, `<p class="print-directions">Empieza por la derecha. Repasa la palabra gris y escríbela dos veces. ${id === 'colores' ? 'Si tienes lápices de colores, pinta el círculo.' : 'Copia también los puntitos y las vocales.'}</p>${practiceKey}${rows}`);
+  const letter = printLetters.find(item => item.id === id);
+  if (letter) return letterSheet(letter);
+  const index = workbook.findIndex(item => item.id === id);
+  if (index < 0) return '';
+  if (id==='letras') return nbAlphabet();
+  if (id==='prueba'||id==='soluciones') return nbExam(workbook[index],id==='soluciones');
+  return nbTopic(workbook[index],index);
 }
 
 function navigate(initial=false) {
@@ -661,7 +761,7 @@ function navigate(initial=false) {
   if (!initial) window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',() => navigate());
-screen.addEventListener('click',event => {
+screen.addEventListener('click',async event => {
   const b = event.target.closest('button');
   if (!b) return;
   if (route === 'practicar') return handlePractice(b);
@@ -669,6 +769,7 @@ screen.addEventListener('click',event => {
   if (data.sheet) {
     printArea.innerHTML = getSheetPages(data.sheet);
     document.body.classList.add('printing-ficha');
+    try { await document.fonts.load('16pt Arabic', 'أَبْجَد'); } catch {}
     window.print();
   } else if (data.audio !== undefined) {
     const item = route === 'letras' ? letters[data.audio] : route === 'palabras' ? categories[category].items[data.audio] : game.questions[game.turn]?.item;
