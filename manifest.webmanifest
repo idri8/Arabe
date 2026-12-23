@@ -1,6 +1,6 @@
 {
-  "id": "./", "name": "Mi primer árabe", "short_name": "Primer árabe", "lang": "es",
-  "description": "Primeras letras y palabras en árabe estándar, con un juego para practicar.",
+  "id": "./", "name": "إقرأ", "short_name": "إقرأ", "lang": "es",
+  "description": "Aprende árabe con letras, palabras y juegos para practicar.",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#f9f6ed", "theme_color": "#f9f6ed",
   "icons": [
