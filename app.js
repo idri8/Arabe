@@ -115,7 +115,7 @@ function renderWords() {
   const cat = categories[category];
   screen.innerHTML = `<div class="section-head"><div><h2>Mis primeras palabras</h2><p>Elige un tema y toca una palabra.</p></div></div>
     <div class="categories" role="group" aria-label="Temas">${Object.entries(categories).map(([key, info]) => `<button type="button" class="chip" data-category="${key}" aria-pressed="${category === key}"><i aria-hidden="true">${icon(info.icon)}</i>${info.label}</button>`).join('')}</div>
-    <div class="grid word-grid" aria-label="${cat.label}">${cat.items.map((word,i) => `<button type="button" class="tile word-tile" data-audio="${i}" aria-label="Escuchar ${word.es}">
+    <div class="grid word-grid" dir="rtl" aria-label="${cat.label}">${cat.items.map((word,i) => `<button type="button" class="tile word-tile" data-audio="${i}" aria-label="Escuchar ${word.es}">
       <span class="sound-icon" aria-hidden="true">${icon('sound')}</span>${word.key === 'colores' ? `<span class="visual color" aria-hidden="true" style="--swatch:${word.visual}"></span>` : `<span class="visual ${word.number ? 'ar' : ''}" aria-hidden="true"${word.number ? ' dir="rtl" lang="ar"' : ''}>${word.number ? word.visual : icon(word.visual)}</span>`}
       ${arText(word.ar)}<span class="word-label">${word.es}${word.number ? `<small aria-hidden="true">${word.number}</small>` : ''}</span></button>`).join('')}</div>`;
 }
