@@ -197,13 +197,14 @@ function shuffledTiles(letters, extra) {
 }
 function newGame(mode) {
   const harder = level === 2;
+  const allowed = item => harder || !item.number || (Number(item.number) >= 1 && Number(item.number) <= 10);
   if (mode === 'parejas') {
     const topical = Object.values(categories)[Math.floor(Math.random()*Object.keys(categories).length)].items;
-    const words = shuffle(harder ? topical : allWords).slice(0,harder ? 6 : 4);
+    const words = shuffle((harder ? topical : allWords).filter(allowed)).slice(0,harder ? 6 : 4);
     game = {mode, ar:shuffle(words), es:shuffle(words), selected:null, matched:new Set(), feedback:''};
     return;
   }
-  const pool = mode === 'letras' ? letters : mode === 'ordenar' ? spellWords : categories[mode]?.items ?? allWords;
+  const pool = (mode === 'letras' ? letters : mode === 'ordenar' ? spellWords : categories[mode]?.items ?? allWords).filter(allowed);
   game = {mode, questions:shuffle(pool).slice(0,harder ? 8 : 5).map(item => {
     if (mode === 'ordenar') {
       const chars = Array.from(plain(item.ar));
@@ -211,7 +212,7 @@ function newGame(mode) {
       return {item, chars, tiles:shuffledTiles(chars,extra)};
     }
     const similar = mode === 'letras' ? pool : categories[item.key].items;
-    const wrong = shuffle(similar.filter(p => p !== item));
+    const wrong = shuffle(similar.filter(p => p !== item && allowed(p)));
     if (harder && item.number) wrong.sort((a,b) => Math.abs(a.number - item.number) - Math.abs(b.number - item.number));
     if (harder && mode === 'letras') {
       const group = answerGroups.find(set => set.includes(item.ar[0])) ?? '';
