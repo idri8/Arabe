@@ -586,7 +586,7 @@ screen.addEventListener('change',event => {
 // Worksheets share the on-screen alphabet and vocabulary so their models stay in sync.
 const sheetWord = (category, name) => categories[category].items.find(item => item.es === name);
 const workbook = [
-  {id:'letras', title:'Letras', icon:'book', pages:2},
+  {id:'letras', title:'Letras', icon:'book', pages:1},
   {id:'numeros', title:'Números del 1 al 10', icon:'numbers', pages:1},
   {id:'animales', title:'Animales', icon:'paw', pages:1, words:['Gato','Perro','Conejo','Vaca','Pato','Tortuga']},
   {id:'familia', title:'Familia', icon:'house', pages:1, words:['Madre','Padre','Hermana','Hermano','Abuela','Abuelo']},
@@ -630,7 +630,10 @@ function solutionSheet() {
 function getSheetPages(id) {
   const sheet = workbook.find(item => item.id === id);
   if (!sheet) return '';
-  if (id === 'letras') return [letters.slice(0,14), letters.slice(14)].map((group,i) => printPage('letters-page', 'Escritura', 'El alfabeto', `<p class="print-directions">Empieza por la derecha. Repasa la letra gris y escríbela dos veces.</p>${practiceKey}${group.map(item => practiceRow(item)).join('')}`, `${i + 1} / 2`)).join('');
+  if (id === 'letras') {
+    const columns = [letters.slice(0,14), letters.slice(14)].map(group => `<div class="alphabet-column" dir="ltr">${practiceKey}${group.map(item => practiceRow(item)).join('')}</div>`).join('');
+    return printPage('letters-page', 'Escritura', 'El alfabeto', `<p class="print-directions">Empieza por la columna de la derecha. Repasa cada letra gris y escríbela dos veces.</p><div class="alphabet-columns" dir="rtl">${columns}</div>`);
+  }
   if (id === 'numeros') return printPage('numbers-page', 'Escritura', sheet.title, `<p class="print-directions">Empieza por la derecha. Repasa la palabra en árabe y escríbela dos veces.</p>${practiceKey}${categories.numeros.items.slice(0,10).map(item => practiceRow({...item, es:item.number})).join('')}`);
   if (id === 'prueba') return examSheet();
   if (id === 'soluciones') return solutionSheet();

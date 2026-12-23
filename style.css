@@ -159,3 +159,16 @@
 .worksheet-practice>.ico:last-child{margin-inline-start:auto;width:18px}
 .circle-prompt strong{font-size:.9rem}
 @media(max-width:359px){.nav a{font-size:.69rem}}
+
+@media print{
+  .alphabet-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7mm}
+  .alphabet-column{min-width:0}
+  .alphabet-column+.alphabet-column{border-right:.25mm solid #c9c9c9;padding-right:3.5mm;margin-right:-3.5mm}
+  .alphabet-column .practice-row,.alphabet-column .practice-key{grid-template-columns:14mm minmax(0,1fr);gap:1mm}
+  .alphabet-column .writing,.alphabet-column .practice-key>div{gap:1.15mm}
+  .alphabet-column .practice-key{font-size:7.1pt}
+  .alphabet-column .print-label{font-size:8.5pt}
+  .alphabet-column .practice-row{height:13.5mm}
+  .alphabet-column .writing-cell{height:12.8mm}
+  .alphabet-column .writing-cell .ar{font-size:21pt}
+}
