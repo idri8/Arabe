@@ -1,11 +1,11 @@
 # Mi primer árabe
 
-Una app para empezar a aprender árabe estándar en español. Tiene 28 letras, 28 primeras palabras en cuatro temas y un juego de cinco retos por ronda. No pide cuenta ni incorpora anuncios ni analítica.
+Una app para empezar a aprender árabe estándar en español. Tiene 28 letras, 68 tarjetas de vocabulario en cuatro temas y cinco juegos. No pide cuenta ni incorpora anuncios ni analítica.
 
 - Prueba local: `python -m http.server 8000` desde esta carpeta y abre `http://localhost:8000/`.
 - Publicación: sirve esta carpeta desde HTTPS como sitio estático. Las rutas del manifiesto y el service worker son relativas para admitir subcarpetas.
 - El service worker guarda la app al abrirla por primera vez con conexión. Al cambiar archivos de la app, incrementa la versión en `sw.js`.
-- El audio usa `speechSynthesis` con una voz en árabe, si el navegador la ofrece. Se prefiere una voz local para que pueda funcionar sin conexión. Si no hay voz, aún se pueden ver todas las letras y palabras y usar el juego.
+- El audio usa `speechSynthesis` con una voz en árabe, si el navegador la ofrece. Se prefiere una voz local para que pueda funcionar sin conexión. Si no hay voz, aún se pueden ver todas las letras y palabras y usar los juegos.
 - Los nombres de las letras en caracteres latinos son ayudas de lectura, no una transcripción fonética. Las palabras son formas de cita, sin desinencias de caso y con vocales breves cuando ayudan a leerlas.
 
 ## Referencias de contenido
