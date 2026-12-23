@@ -231,5 +231,5 @@
 
 /* Center the single card in the last alphabet row on narrow screens. */
 @media not all and (min-width:580px){
-  #screen > .grid:not(.word-grid) > .tile:last-child:nth-child(3n+1){grid-column:2}
+  #screen > .grid:not(.word-grid) > .tile:last-child:nth-child(3n+1){grid-column:2;--tint:var(--peach)}
 }
