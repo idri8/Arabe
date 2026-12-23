@@ -631,15 +631,16 @@ const workbook = [
   {id:'prueba', title:'Mini examen', ar:'اخْتِبَارٌ صَغِيرٌ', icon:'star'},
   {id:'soluciones', title:'Soluciones', ar:'إِجَابَاتُ الِاخْتِبَارِ', icon:'check'},
 ];
-const printArea = document.getElementById('print-area');
+// Each printable sheet is the matching A4 page from the workbook.
+const sheetLink = id => `./fichas/${id}.pdf`;
 function renderWorksheets() {
   screen.innerHTML = `<div class="section-head worksheet-heading"><h2>Fichas para imprimir</h2></div>
     <a class="worksheet-pdf worksheet-practice" href="#practicar">${icon('pencil')} Practicar en la app ${icon('arrow')}</a>
     <a class="worksheet-pdf" href="./fichas-arabe-a4.pdf" target="_blank" rel="noopener">${icon('download')} Abrir PDF completo <small>A4</small></a>
     <details class="notebook-picker"><summary>${icon('book')}<span>Fichas por letra</span><small>28</small></summary>
-      <div class="notebook-letters" dir="rtl">${printLetters.map(({id,letter}) => `<button type="button" data-sheet="${id}" aria-label="Imprimir: ${letter.es}, 1 página">${arText(letter.ar)}<small lang="es" dir="ltr">${letter.es}</small></button>`).join('')}</div>
+      <div class="notebook-letters" dir="rtl">${printLetters.map(({id,letter}) => `<a href="${sheetLink(id)}" target="_blank" rel="noopener" aria-label="Abrir ficha de ${letter.es}, PDF de 1 página">${arText(letter.ar)}<small lang="es" dir="ltr">${letter.es}</small></a>`).join('')}</div>
     </details>
-    <ul class="worksheet-list">${workbook.map(sheet => `<li><button type="button" class="worksheet-button" data-sheet="${sheet.id}" aria-label="Imprimir: ${sheet.title}, 1 página"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>1 página</small></span>${icon('printer')}</button></li>`).join('')}</ul>`;
+    <ul class="worksheet-list">${workbook.map(sheet => `<li><a class="worksheet-button" href="${sheetLink(sheet.id)}" target="_blank" rel="noopener" aria-label="Abrir ficha de ${sheet.title}, PDF de 1 página"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>1 página</small></span>${icon('printer')}</a></li>`).join('')}</ul>`;
 }
 const ruledPaper = `<svg class="nb-paper" aria-hidden="true" viewBox="0 0 184 272" preserveAspectRatio="none"><path d="${Array.from({length:38},(_,i)=>`M0 ${7+i*7}h184`).join('')}"/><path class="nb-margin" d="M181 0v272"/></svg>`;
 const stampCloud = `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M11 43Q4 44 3 35Q-1 27 6 23Q1 10 13 10Q19 0 28 7Q38 0 46 7Q55 0 63 7Q74 1 81 8Q96 4 96 17Q103 24 96 30Q103 42 89 43Q84 50 76 44Q66 51 58 44Q48 50 40 44Q30 51 22 44Q16 48 11 43Z"/></svg>`;
@@ -755,8 +756,6 @@ function navigate(initial=false) {
     if (a.dataset.route === route) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
-  printArea.replaceChildren();
-  document.body.classList.remove('printing-ficha');
   draw();
   if (!initial) window.scrollTo(0,0);
 }
@@ -766,12 +765,7 @@ screen.addEventListener('click',async event => {
   if (!b) return;
   if (route === 'practicar') return handlePractice(b);
   const data = b.dataset;
-  if (data.sheet) {
-    printArea.innerHTML = getSheetPages(data.sheet);
-    document.body.classList.add('printing-ficha');
-    try { await document.fonts.load('16pt Arabic', 'أَبْجَد'); } catch {}
-    window.print();
-  } else if (data.audio !== undefined) {
+  if (data.audio !== undefined) {
     const item = route === 'letras' ? letters[data.audio] : route === 'palabras' ? categories[category].items[data.audio] : game.questions[game.turn]?.item;
     speak(item,b);
   } else if (data.category && data.category !== category) {
