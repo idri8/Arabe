@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="Primeras letras y palabras en árabe estándar, con un juego para practicar.">
+  <meta name="description" content="Primeras letras y palabras en árabe estándar, con juegos y fichas para imprimir.">
   <meta name="theme-color" content="#f9f6ed">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mi primer árabe">
   <meta property="og:title" content="Mi primer árabe">
-  <meta property="og:description" content="Letras, palabras y un juego para empezar con el árabe estándar.">
+  <meta property="og:description" content="Letras, palabras, juegos y fichas para empezar con el árabe estándar.">
   <title>Mi primer árabe</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -22,6 +22,7 @@
     <symbol id="cards" viewBox="0 0 24 24"><rect x="6" y="4" width="13" height="15" rx="3"/><path d="M3 8v10a4 4 0 0 0 4 4h8M9.5 10h6m-6 4h3"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.9 14.8 9l6.7.7-5 4.5 1.4 6.7-5.9-3.4-5.9 3.4 1.4-6.7-5-4.5L9.2 9 12 2.9Z"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Zm13 0a4 4 0 0 1 0 6m2.7-8.7a8 8 0 0 1 0 11.4"/></symbol>
+    <symbol id="printer" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7ZM17 11h1"/></symbol>
     <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
@@ -60,12 +61,14 @@
       <a href="#letras" data-route="letras" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#book"/></svg>Letras</a>
       <a href="#palabras" data-route="palabras"><svg class="ico" aria-hidden="true"><use href="#cards"/></svg>Palabras</a>
       <a href="#jugar" data-route="jugar"><svg class="ico" aria-hidden="true"><use href="#star"/></svg>Jugar</a>
+      <a href="#fichas" data-route="fichas"><svg class="ico" aria-hidden="true"><use href="#printer"/></svg>Fichas</a>
     </nav>
     <div id="sound-status" role="status" class="sound-status" hidden></div>
     <section id="screen" aria-live="off"></section>
     <noscript>Activa JavaScript para ver las letras, las palabras y el juego.</noscript>
   </main>
   <footer class="shell footer"><span>Mi primer árabe</span><span aria-hidden="true">✦</span><span>Aprende a tu ritmo</span></footer>
+  <div id="print-area"></div>
   <dialog id="install-help" aria-labelledby="install-title">
     <form method="dialog"><button class="close" aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#close"/></svg></button></form>
     <div class="install-icon"><svg class="ico" aria-hidden="true"><use href="#download"/></svg></div>

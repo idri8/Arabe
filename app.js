@@ -58,7 +58,7 @@ for (const [key, cat] of Object.entries(categories)) {
 
 const screen = document.getElementById('screen');
 const soundStatus = document.getElementById('sound-status');
-const routes = ['letras','palabras','jugar'];
+const routes = ['letras','palabras','jugar','fichas'];
 const allWords = Object.values(categories).flatMap(c => c.items);
 const gameModes = {
   letras: {label:'Letras', icon:'book', prompt:'¿Cómo se llama esta letra?'},
@@ -326,8 +326,66 @@ function refreshAnswer() {
   screen.querySelector('[data-next]').hidden = !game.right;
 }
 function draw() {
-  ({letras:renderLetters,palabras:renderWords,jugar:renderGame})[route]();
+  ({letras:renderLetters,palabras:renderWords,jugar:renderGame,fichas:renderWorksheets})[route]();
 }
+// Worksheets share the on-screen alphabet and vocabulary so their models stay in sync.
+const sheetWord = (category, name) => categories[category].items.find(item => item.es === name);
+const workbook = [
+  {id:'letras', title:'Letras', icon:'book', pages:2},
+  {id:'numeros', title:'Números del 1 al 10', icon:'numbers', pages:1},
+  {id:'animales', title:'Animales', icon:'paw', pages:1, words:['Gato','Perro','Conejo','Vaca','Pato','Tortuga']},
+  {id:'familia', title:'Familia', icon:'house', pages:1, words:['Madre','Padre','Hermana','Hermano','Abuela','Abuelo']},
+  {id:'colores', title:'Colores', icon:'palette', pages:1, words:['Rojo','Azul','Verde','Amarillo','Blanco','Negro']},
+  {id:'prueba', title:'Mini examen', icon:'star', pages:1},
+  {id:'soluciones', title:'Soluciones', icon:'check', pages:1},
+];
+const printArea = document.getElementById('print-area');
+function renderWorksheets() {
+  screen.innerHTML = `<div class="section-head worksheet-heading"><h2>Fichas para imprimir</h2></div>
+    <a class="worksheet-pdf" href="./fichas-arabe-a4.pdf" target="_blank" rel="noopener">${icon('download')} Abrir PDF completo <small>A4</small></a>
+    <ul class="worksheet-list">${workbook.map(sheet => `<li><button type="button" class="worksheet-button" data-sheet="${sheet.id}" aria-label="Imprimir: ${sheet.title}, ${sheet.pages} ${sheet.pages === 1 ? 'página' : 'páginas'}"><span class="worksheet-icon">${icon(sheet.icon)}</span><span class="worksheet-title">${sheet.title}<small>${sheet.pages === 1 ? '1 página' : `${sheet.pages} páginas`}</small></span>${icon('printer')}</button></li>`).join('')}</ul>`;
+}
+function printPage(kind, section, title, content, folio = '') {
+  return `<article class="print-page ${kind}"><header class="print-head"><div class="print-kicker">Mi primer árabe <span>·</span> ${section}</div><h1>${title}</h1><div class="print-meta"><span>Nombre <i></i></span><span>Fecha <i></i></span></div></header>${content}<footer class="print-foot"><span>Mi primer árabe</span><span>${folio}</span></footer></article>`;
+}
+function practiceRow(item, visual = '') {
+  return `<div class="practice-row"><span class="print-label">${visual}${item.es}</span><div class="writing" dir="rtl"><div class="writing-cell model">${arText(item.ar)}</div><div class="writing-cell trace">${arText(item.ar)}</div><div class="writing-cell"></div><div class="writing-cell"></div></div></div>`;
+}
+const practiceKey = '<div class="practice-key"><span></span><div dir="rtl"><span>Modelo</span><span>Repasa</span><span>Copia</span><span>Copia</span></div></div>';
+const examLetters = [{target:0, choices:[0,9,7]}, {target:18, choices:[17,18,20]}];
+const examNumbers = [2,8].map(i => categories.numeros.items[i]);
+const examWords = [['animales','Perro'],['familia','Hermana'],['colores','Verde']].map(([category,name]) => sheetWord(category, name));
+function examSheet() {
+  const tasks = [
+    `Rodea la letra que corresponde y cópiala.<div class="exam-items">${examLetters.map(({target,choices}) => `<div class="exam-line"><b>${letters[target].es}</b><div class="exam-choices" dir="rtl">${choices.map(i => arText(letters[i].ar)).join('')}</div><span class="exam-blank"></span></div>`).join('')}</div>`,
+    `Lee la palabra en árabe y escribe la cifra (1–10).<div class="exam-items">${examNumbers.map(item => `<div class="exam-line pair">${arText(item.ar)}<span class="exam-blank"></span></div>`).join('')}</div>`,
+    `Escribe en español qué significa cada palabra.<div class="exam-items">${examWords.map(item => `<div class="exam-line pair">${arText(item.ar)}<span class="exam-blank"></span></div>`).join('')}</div>`,
+  ];
+  return printPage('exam-page', 'Prueba', 'Mini examen', `<p class="print-directions">Haz la prueba sin mirar las fichas.</p><ol class="exam-list">${tasks.map(task => `<li>${task}</li>`).join('')}</ol><div class="exam-score">Puntos <span></span> / 7</div>`);
+}
+function solutionSheet() {
+  const lists = [
+    ['Letras', examLetters.map(({target}) => [letters[target].es, arText(letters[target].ar)])],
+    ['Números', examNumbers.map(item => [arText(item.ar), item.number])],
+    ['Palabras', examWords.map(item => [arText(item.ar), item.es])],
+  ];
+  return printPage('solution-page', 'Corrección', 'Soluciones del mini examen', `<p class="print-directions">Un punto por respuesta correcta. En el ejercicio 1, la letra debe estar rodeada y copiada.</p><ol class="exam-list">${lists.map(([title,lines]) => `<li>${title}<div class="exam-items">${lines.map(([left,right]) => `<div class="exam-line pair"><span>${left}</span><b>${right}</b></div>`).join('')}</div></li>`).join('')}</ol><div class="exam-score">Total: 7 puntos</div>`);
+}
+function getSheetPages(id) {
+  const sheet = workbook.find(item => item.id === id);
+  if (!sheet) return '';
+  if (id === 'letras') return [letters.slice(0,14), letters.slice(14)].map((group,i) => printPage('letters-page', 'Escritura', 'El alfabeto', `<p class="print-directions">Empieza por la derecha. Repasa la letra gris y escríbela dos veces.</p>${practiceKey}${group.map(item => practiceRow(item)).join('')}`, `${i + 1} / 2`)).join('');
+  if (id === 'numeros') return printPage('numbers-page', 'Escritura', sheet.title, `<p class="print-directions">Empieza por la derecha. Repasa la palabra en árabe y escríbela dos veces.</p>${practiceKey}${categories.numeros.items.slice(0,10).map(item => practiceRow({...item, es:item.number})).join('')}`);
+  if (id === 'prueba') return examSheet();
+  if (id === 'soluciones') return solutionSheet();
+  const rows = sheet.words.map(name => {
+    const word = sheetWord(id, name);
+    const visual = id === 'animales' ? icon(word.visual) : id === 'colores' ? '<i class="color-circle" aria-hidden="true"></i>' : '';
+    return practiceRow(word, visual);
+  }).join('');
+  return printPage('words-page', 'Vocabulario', sheet.title, `<p class="print-directions">Empieza por la derecha. Repasa la palabra gris y escríbela dos veces. ${id === 'colores' ? 'Si tienes lápices de colores, pinta el círculo.' : 'Copia también los puntitos y las vocales.'}</p>${practiceKey}${rows}`);
+}
+
 function navigate(initial=false) {
   const hash = location.hash.slice(1);
   const next = routes.includes(hash) ? hash : 'letras';
@@ -338,6 +396,8 @@ function navigate(initial=false) {
     if (a.dataset.route === route) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
+  printArea.replaceChildren();
+  document.body.classList.remove('printing-ficha');
   draw();
   if (!initial) window.scrollTo(0,0);
 }
@@ -346,7 +406,11 @@ screen.addEventListener('click',event => {
   const b = event.target.closest('button');
   if (!b) return;
   const data = b.dataset;
-  if (data.audio !== undefined) {
+  if (data.sheet) {
+    printArea.innerHTML = getSheetPages(data.sheet);
+    document.body.classList.add('printing-ficha');
+    window.print();
+  } else if (data.audio !== undefined) {
     const item = route === 'letras' ? letters[data.audio] : route === 'palabras' ? categories[category].items[data.audio] : game.questions[game.turn]?.item;
     speak(item,b);
   } else if (data.category && data.category !== category) {
