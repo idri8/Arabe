@@ -8,7 +8,7 @@ const letters = [
   ['ش','Shin','شِين'], ['ص','Ṣad','صَاد'], ['ض','Ḍad','ضَاد'], ['ط','Ṭa','طَاء'],
   ['ظ','Ẓa','ظَاء'], ['ع','Ain','عَيْن'], ['غ','Gain','غَيْن'], ['ف','Fa','فَاء'],
   ['ق','Qaf','قَاف'], ['ك','Kaf','كَاف'], ['ل','Lam','ل'], ['م','Mim','مِيم'],
-  ['ن','Nun','نُون'], ['ه','Ha','هَاء'], ['و','Waw','وَاو'], ['ي','Ya','يَاء'],
+  ['ن','Nun','نُون'], ['هـ','Ha','هَاء'], ['و','Waw','وَاو'], ['ي','Ya','يَاء'],
 ].map(([ar, es, say]) => ({ar, es, say: say.replace(/[\u064B-\u065F\u0670]/g, '')}));
 
 const categories = {
@@ -109,7 +109,7 @@ function speak(item, button) {
 
 function renderLetters() {
   screen.innerHTML = `<div class="section-head"><div><h2>El alfabeto</h2><p>Toca una letra para oír su nombre.</p></div><span class="count">28 letras</span></div>
-    <div class="grid">${letters.map((item,i) => `<button type="button" class="tile" data-audio="${i}" aria-label="Escuchar ${item.es}">${arText(item.ar,'glyph')}<span class="sound-icon" aria-hidden="true">${icon('sound')}</span><span class="word-label">${item.es}</span></button>`).join('')}</div>`;
+    <div class="grid" dir="rtl">${letters.map((item,i) => `<button type="button" class="tile" data-audio="${i}" aria-label="Escuchar ${item.es}">${arText(item.ar,'glyph')}<span class="sound-icon" aria-hidden="true">${icon('sound')}</span><span class="word-label">${item.es}</span></button>`).join('')}</div>`;
 }
 function renderWords() {
   const cat = categories[category];
