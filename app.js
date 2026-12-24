@@ -663,7 +663,7 @@ function updateWorksheetPreview() {
     button.setAttribute('aria-pressed', String(Number(button.dataset.worksheetPage) === worksheetPage));
   download.href = letterPdf(id);
   download.download = `${id}.pdf`;
-  download.setAttribute('aria-label', `Descargar ficha de ${letter.es}, PDF A4 de dos páginas`);
+  download.setAttribute('aria-label', `Abrir ficha de ${letter.es}, PDF A4 de dos páginas`);
   img.hidden = true;
   img.removeAttribute('src');
   status.textContent = 'Cargando vista…';
@@ -695,7 +695,7 @@ function renderWorksheets() {
       <div class="notebook-letters" dir="rtl" role="group" aria-label="Elige una letra">${printLetters.map(({letter,i}) => `<button type="button" data-worksheet-letter="${i}" aria-label="Ver ficha de ${letter.es}" aria-pressed="false">${arText(worksheetGlyph(letter))}<small lang="es" dir="ltr">${letter.es}</small></button>`).join('')}</div>
     </details>
     <section class="worksheet-preview" aria-label="Vista de la ficha por letra">
-      <header class="worksheet-preview-head"><h3 class="worksheet-selected" aria-live="polite"></h3><a class="worksheet-letter-pdf" href="${letterPdf(printLetters[worksheetLetter].id)}" download>${icon('download')}<span>Descargar PDF<small>2 páginas A4</small></span></a></header>
+      <header class="worksheet-preview-head"><h3 class="worksheet-selected" aria-live="polite"></h3><a class="worksheet-letter-pdf" href="${letterPdf(printLetters[worksheetLetter].id)}" data-pdf-viewer download>${icon('book')}<span>Abrir PDF<small>2 páginas A4</small></span></a></header>
       <div class="worksheet-view-picker" role="group" aria-label="Páginas de la ficha">${worksheetPageTitles.map((title,i) => `<button type="button" data-worksheet-page="${i}" aria-pressed="false"><span>${i+1}</span>${title}</button>`).join('')}</div>
       <div class="worksheet-paper"><p class="worksheet-preview-status" role="status" hidden></p><img class="worksheet-image" width="798" height="1129" alt="" hidden></div>
     </section>
