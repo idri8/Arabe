@@ -1,10 +1,10 @@
 'use strict';
 const prefix = 'mi-primer-arabe-';
-const version = `${prefix}v25`;
+const version = `${prefix}v26`;
 const root = new URL(self.registration.scope);
 const sheetIds = ['letras', ...Array.from({length:28}, (_, i) => `letra-${i+1}`), 'numeros', 'animales', 'familia', 'colores', 'prueba', 'soluciones'];
 const pdfs = new Set(['./fichas-arabe-a4.pdf', ...sheetIds.map(id => `./fichas/${id}.pdf`)].map(path => new URL(path, root).href));
-const files = ['./','./index.html','./style.css?v=24','./app.js?v=25','./visor-fichas-v1.mjs','./pdf.min.mjs','./pdf.worker.min.mjs','./fichas-vistas-v24.json','./arabic.woff','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png']
+const files = ['./','./index.html','./style.css?v=24','./app.js?v=25','./visor-fichas-v2.mjs','./fichas-img-v2-0.json','./fichas-img-v2-1.json','./fichas-img-v2-2.json','./fichas-img-v2-3.json','./fichas-img-v2-4.json','./fichas-img-v2-5.json','./fichas-img-v2-6.json','./fichas-vistas-v24.json','./arabic.woff','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png']
   .map(path => new URL(path, root).href).concat([...pdfs]);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(files.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
